@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Torneo } from '../../core/servicios/torneo';
 
 @Component({
   imports: [],
@@ -6,4 +7,6 @@ import { Component } from '@angular/core';
   styleUrl: './tablas.css',
   templateUrl: './tablas.html',
 })
-export class Tablas {}
+export class Tablas {
+  torneo = inject(Torneo);
+}
