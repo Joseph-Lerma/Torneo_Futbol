@@ -1,9 +1,15 @@
+
 package co.edu.univalle.torneo.service;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
+
 import co.edu.univalle.torneo.dto.EquipoRequest;
 import co.edu.univalle.torneo.dto.EquipoResponse;
 import co.edu.univalle.torneo.exception.RecursoNoEncontradoException;
@@ -15,19 +21,27 @@ import co.edu.univalle.torneo.repository.EquipoRepository;
 public class EquipoService {
 
     private final EquipoRepository equipos;
+    private final AlmacenamientoService almacenamiento;
 
-    public EquipoService(EquipoRepository equipos) {
+    public EquipoService(
+            EquipoRepository equipos,
+            AlmacenamientoService almacenamiento) {
         this.equipos = equipos;
+        this.almacenamiento = almacenamiento;
     }
 
     @Transactional
     public EquipoResponse crear(EquipoRequest req) {
         if (equipos.existsByNombreIgnoreCase(req.nombre().trim())) {
-            throw new ReglaDeNegocioException("Ya existe un equipo llamado " + req.nombre());
+            throw new ReglaDeNegocioException(
+                    "Ya existe un equipo llamado " + req.nombre()
+            );
         }
+
         Equipo e = new Equipo();
         e.setNombre(req.nombre().trim());
         e.setDelegado(req.delegado());
+
         return aResponse(equipos.save(e));
     }
 
@@ -43,10 +57,42 @@ public class EquipoService {
 
     public Equipo buscar(Long id) {
         return equipos.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Equipo " + id + " no existe"));
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException(
+                                "Equipo " + id + " no existe"
+                        )
+                );
     }
 
     EquipoResponse aResponse(Equipo e) {
-        return new EquipoResponse(e.getId(), e.getNombre(), e.getDelegado(), e.getEscudoClave() != null);
+        return new EquipoResponse(
+                e.getId(),
+                e.getNombre(),
+                e.getDelegado(),
+                e.getEscudoClave() != null
+        );
+    }
+
+    @Transactional
+    public EquipoResponse subirEscudo(Long id, MultipartFile archivo) {
+        Equipo e = buscar(id);
+        e.setEscudoClave(
+                almacenamiento.subir("escudos/" + id, archivo)
+        );
+        return aResponse(e);
+    }
+
+    @Transactional(readOnly = true)
+    public ResponseBytes<GetObjectResponse> escudo(Long id) {
+        Equipo e = buscar(id);
+
+        if (e.getEscudoClave() == null) {
+            throw new RecursoNoEncontradoException(
+                    "El equipo no tiene escudo"
+            );
+        }
+
+        return almacenamiento.descargar(e.getEscudoClave());
     }
 }
+
