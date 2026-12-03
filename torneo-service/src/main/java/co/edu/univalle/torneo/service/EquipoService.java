@@ -89,15 +89,7 @@ public class EquipoService {
 
     @Transactional(readOnly = true)
     public ResponseBytes<GetObjectResponse> escudo(Long id) {
-        Equipo e = buscar(id);
-
-        if (e.getEscudoClave() == null) {
-            throw new RecursoNoEncontradoException(
-                    "El equipo no tiene escudo"
-            );
-        }
-
-        return almacenamiento.descargar(e.getEscudoClave());
+        return almacenamiento.descargar(buscar(id).getEscudoClave(), "El equipo no tiene escudo");
     }
 
     @Transactional(readOnly = true)

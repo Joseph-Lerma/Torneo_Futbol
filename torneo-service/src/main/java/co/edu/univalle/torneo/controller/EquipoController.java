@@ -44,13 +44,7 @@ public class EquipoController {
 
     @GetMapping("/{id}/escudo")
     public ResponseEntity<byte[]> escudo(@PathVariable Long id) {
-        var obj = service.escudo(id);
-
-        return ResponseEntity.ok()
-                .contentType(
-                        MediaType.parseMediaType(obj.response().contentType())
-                )
-                .body(obj.asByteArray());
+        return RespuestaImagen.de(service.escudo(id));
     }
 
     @GetMapping
