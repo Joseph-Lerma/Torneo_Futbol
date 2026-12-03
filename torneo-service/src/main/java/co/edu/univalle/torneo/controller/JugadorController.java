@@ -28,4 +28,19 @@ public class JugadorController {
     public List<JugadorResponse> plantilla(@PathVariable Long equipoId) {
         return service.plantilla(equipoId);
     }
+
+    @PostMapping(value = "/jugadores/{id}/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public JugadorResponse subirFoto(@PathVariable Long id, @RequestParam("archivo") MultipartFile archivo) {
+        return service.subirFoto(id, archivo);
+    }
+
+    @GetMapping("/jugadores/{id}/foto")
+    public ResponseEntity<byte[]> foto(@PathVariable Long id) {
+        var obj = service.foto(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(obj.response().contentType()))
+                .body(obj.asByteArray());
+    }
+
+
 }

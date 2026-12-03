@@ -16,6 +16,8 @@ public class JugadorService {
 
     private final JugadorRepository jugadores;
     private final EquipoService equipos;
+    private final AlmacenamientoService almacenamiento;
+
 
     public JugadorService(JugadorRepository jugadores, EquipoService equipos) {
         this.jugadores = jugadores;
@@ -54,5 +56,26 @@ public class JugadorService {
         return new JugadorResponse(j.getId(), j.getNombre(), j.getDocumento(), j.getNumero(),
                 j.getEquipo().getId(), j.getFotoClave() != null);
     }
-}
 
+    public JugadorService(JugadorRepository jugadores, EquipoService equipos, AlmacenamientoService almacenamiento) {
+        this.jugadores = jugadores;
+        this.equipos = equipos;
+        this.almacenamiento = almacenamiento;
+    }
+
+    @Transactional
+    public JugadorResponse subirFoto(Long jugadorId, MultipartFile archivo) {
+        Jugador j = buscar(jugadorId);
+        j.setFotoClave(almacenamiento.subir("jugadores/" + jugadorId, archivo));
+        return aResponse(j);
+    }
+
+    @Transactional(readOnly = true)
+    public ResponseBytes<GetObjectResponse> foto(Long jugadorId) {
+        Jugador j = buscar(jugadorId);
+        if (j.getFotoClave() == null) {
+            throw new RecursoNoEncontradoException("El jugador no tiene foto");
+        }
+        return almacenamiento.descargar(j.getFotoClave());
+    }
+}
