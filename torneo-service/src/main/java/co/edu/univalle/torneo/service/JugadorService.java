@@ -69,10 +69,6 @@ public class JugadorService {
 
     @Transactional(readOnly = true)
     public ResponseBytes<GetObjectResponse> foto(Long jugadorId) {
-        Jugador j = buscar(jugadorId);
-        if (j.getFotoClave() == null) {
-            throw new RecursoNoEncontradoException("El jugador no tiene foto");
-        }
-        return almacenamiento.descargar(j.getFotoClave());
+        return almacenamiento.descargar(buscar(jugadorId).getFotoClave(), "El jugador no tiene foto");
     }
 }
