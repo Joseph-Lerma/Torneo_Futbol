@@ -1,0 +1,58 @@
+package co.edu.univalle.torneo.service;
+
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import co.edu.univalle.torneo.dto.JugadorRequest;
+import co.edu.univalle.torneo.dto.JugadorResponse;
+import co.edu.univalle.torneo.exception.RecursoNoEncontradoException;
+import co.edu.univalle.torneo.exception.ReglaDeNegocioException;
+import co.edu.univalle.torneo.model.Equipo;
+import co.edu.univalle.torneo.model.Jugador;
+import co.edu.univalle.torneo.repository.JugadorRepository;
+
+@Service
+public class JugadorService {
+
+    private final JugadorRepository jugadores;
+    private final EquipoService equipos;
+
+    public JugadorService(JugadorRepository jugadores, EquipoService equipos) {
+        this.jugadores = jugadores;
+        this.equipos = equipos;
+    }
+
+    @Transactional
+    public JugadorResponse inscribir(Long equipoId, JugadorRequest req) {
+        Equipo equipo = equipos.buscar(equipoId);
+        if (jugadores.existsByEquipoIdAndNumero(equipoId, req.numero())) {
+            throw new ReglaDeNegocioException("El número " + req.numero() + " ya está en uso en este equipo");
+        }
+        if (jugadores.existsByDocumento(req.documento())) {
+            throw new ReglaDeNegocioException("Ya hay un jugador inscrito con ese documento");
+        }
+        Jugador j = new Jugador();
+        j.setNombre(req.nombre());
+        j.setDocumento(req.documento());
+        j.setNumero(req.numero());
+        j.setEquipo(equipo);
+        return aResponse(jugadores.save(j));
+    }
+
+    @Transactional(readOnly = true)
+    public List<JugadorResponse> plantilla(Long equipoId) {
+        equipos.buscar(equipoId);
+        return jugadores.findByEquipoIdOrderByNumero(equipoId).stream().map(this::aResponse).toList();
+    }
+
+    public Jugador buscar(Long id) {
+        return jugadores.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Jugador " + id + " no existe"));
+    }
+
+    JugadorResponse aResponse(Jugador j) {
+        return new JugadorResponse(j.getId(), j.getNombre(), j.getDocumento(), j.getNumero(),
+                j.getEquipo().getId(), j.getFotoClave() != null);
+    }
+}
+
