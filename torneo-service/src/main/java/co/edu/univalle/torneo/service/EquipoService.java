@@ -1,6 +1,9 @@
 
 package co.edu.univalle.torneo.service;
 
+import java.util.List;
+
+import co.edu.univalle.torneo.dominio.ReglasHabilitacion;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -76,9 +79,11 @@ public class EquipoService {
     @Transactional
     public EquipoResponse subirEscudo(Long id, MultipartFile archivo) {
         Equipo e = buscar(id);
+
         e.setEscudoClave(
                 almacenamiento.subir("escudos/" + id, archivo)
         );
+
         return aResponse(e);
     }
 
@@ -94,5 +99,15 @@ public class EquipoService {
 
         return almacenamiento.descargar(e.getEscudoClave());
     }
+
+    @Transactional(readOnly = true)
+    public List<EquipoResponse> habilitados() {
+        return equipos.findHabilitados(
+                        ReglasHabilitacion.MINIMO_JUGADORES
+                ).stream()
+                .map(this::aResponse)
+                .toList();
+    }
 }
+
 
