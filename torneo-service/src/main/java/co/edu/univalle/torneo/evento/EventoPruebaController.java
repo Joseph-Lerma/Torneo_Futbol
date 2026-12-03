@@ -1,7 +1,7 @@
 package co.edu.univalle.torneo.evento;
 
 import java.time.Instant;
-import java.util.UUID;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,7 +28,8 @@ public class EventoPruebaController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public PartidoFinalizado publicarPartidoDePrueba() {
         PartidoFinalizado evento = new PartidoFinalizado(
-                UUID.randomUUID(), "Visca Barça", "Real Univalle", 2, 1, Instant.now());
+                System.currentTimeMillis(), 1, 9001L, "Visca Barça", 9002L, "Real Univalle", 2, 1,
+                List.of(), Instant.now());
         publicador.publicar(evento);
         return evento;
     }

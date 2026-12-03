@@ -18,7 +18,7 @@ public record FilaTabla(String equipo, int jugados, int ganados, int empatados, 
         return ganados * PUNTOS_VICTORIA + empatados * PUNTOS_EMPATE;
     }
 
-    FilaTabla sumarPartido(int golesHechos, int golesRecibidos) {
+    public FilaTabla sumarPartido(int golesHechos, int golesRecibidos) {
         boolean gano = golesHechos > golesRecibidos;
         boolean empato = golesHechos == golesRecibidos;
         return new FilaTabla(
