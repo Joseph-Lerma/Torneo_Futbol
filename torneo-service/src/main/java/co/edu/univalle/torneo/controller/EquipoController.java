@@ -1,5 +1,6 @@
-
 package co.edu.univalle.torneo.controller;
+
+import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -60,5 +61,10 @@ public class EquipoController {
     @GetMapping("/{id}")
     public EquipoResponse obtener(@PathVariable Long id) {
         return service.obtener(id);
+    }
+
+    @GetMapping("/habilitados")
+    public List<EquipoResponse> habilitados() {
+        return service.habilitados();
     }
 }
