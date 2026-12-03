@@ -1,13 +1,13 @@
 package co.edu.univalle.torneo.repository;
 
+import co.edu.univalle.torneo.TestcontainersConfiguration;
 import co.edu.univalle.torneo.model.Equipo;
 import co.edu.univalle.torneo.model.Jugador;
-import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.testcontainers.utility.TestcontainersConfiguration;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
