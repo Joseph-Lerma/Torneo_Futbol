@@ -13,7 +13,8 @@ import java.util.Map;
  */
 public class CalculadoraTabla {
 
-    private static final Comparator<FilaTabla> ORDEN_TABLA = Comparator
+    /** Orden de la tabla; público para ordenar también la tabla guardada en la base. */
+    public static final Comparator<FilaTabla> ORDEN_TABLA = Comparator
             .comparingInt(FilaTabla::puntos).reversed()
             .thenComparing(Comparator.comparingInt(FilaTabla::diferenciaDeGoles).reversed())
             .thenComparing(Comparator.comparingInt(FilaTabla::golesAFavor).reversed())
