@@ -6,6 +6,7 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import co.edu.univalle.torneo.exception.RecursoNoEncontradoException;
 import co.edu.univalle.torneo.exception.ReglaDeNegocioException;
 import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -40,7 +41,11 @@ public class AlmacenamientoService {
         return clave;
     }
 
-    public ResponseBytes<GetObjectResponse> descargar(String clave) {
+    /** Descarga la imagen guardada con esa clave; si no hay clave, responde 404 con el mensaje dado. */
+    public ResponseBytes<GetObjectResponse> descargar(String clave, String mensajeSiNoHay) {
+        if (clave == null) {
+            throw new RecursoNoEncontradoException(mensajeSiNoHay);
+        }
         return s3.getObjectAsBytes(GetObjectRequest.builder().bucket(bucket).key(clave).build());
     }
 }

@@ -39,10 +39,7 @@ public class JugadorController {
 
     @GetMapping("/jugadores/{id}/foto")
     public ResponseEntity<byte[]> foto(@PathVariable Long id) {
-        var obj = service.foto(id);
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(obj.response().contentType()))
-                .body(obj.asByteArray());
+        return RespuestaImagen.de(service.foto(id));
     }
 }
 
