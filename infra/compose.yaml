@@ -39,6 +39,8 @@ services:
       interval: 10s
       retries: 10
 
+
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
     command: start-dev --import-realm
@@ -81,6 +83,12 @@ services:
       DB_USER: torneo
       DB_PASSWORD: torneo
       RABBITMQ_HOST: rabbitmq
+
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: minio
+      MINIO_SECRET_KEY: minio12345
+      MINIO_BUCKET: torneo
+
     ports:
       - "8081:8081"
     networks: [torneo-red]
