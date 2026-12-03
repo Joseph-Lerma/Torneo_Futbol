@@ -7,30 +7,32 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageBuilder;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
+
+import co.edu.univalle.estadisticas.repository.PosicionEquipoRepository;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
-@ExtendWith(OutputCaptureExtension.class)
 class PartidoFinalizadoListenerTests {
 
     @Autowired RabbitTemplate rabbitTemplate;
+    @Autowired PosicionEquipoRepository posiciones;
 
     @Test
-    void recibeElEventoTalComoLoPublicaTorneoService(CapturedOutput salida) {
+    void elEventoQuePublicaTorneoServiceActualizaLaTabla() {
         // Mismo JSON y mismo __TypeId__ (clase de OTRO paquete) que pone torneo-service al publicar
         String json = """
-                {"partidoId":"3f1c2a9e-0000-4000-8000-000000000001","equipoLocal":"Visca Barça",
-                 "equipoVisitante":"Real Univalle","golesLocal":2,"golesVisitante":1,
+                {"partidoId":5001,"version":1,"equipoLocalId":5001,"equipoLocal":"Visca Barça",
+                 "equipoVisitanteId":5002,"equipoVisitante":"Real Univalle","golesLocal":2,"golesVisitante":1,
+                 "goles":[{"jugadorId":1,"nombre":"Ana","numero":9,"equipoId":5001},
+                          {"jugadorId":2,"nombre":"Bea","numero":7,"equipoId":5001},
+                          {"jugadorId":3,"nombre":"Caro","numero":10,"equipoId":5002}],
                  "finalizadoEn":"2026-11-15T20:00:00Z"}""";
         Message mensaje = MessageBuilder.withBody(json.getBytes(StandardCharsets.UTF_8))
                 .setContentType(MessageProperties.CONTENT_TYPE_JSON)
@@ -39,8 +41,9 @@ class PartidoFinalizadoListenerTests {
 
         rabbitTemplate.send("torneo.eventos", "partido.finalizado", mensaje);
 
-        await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
-                assertThat(salida.getOut()).contains(
-                        "Evento PartidoFinalizado recibido: Visca Barça 2 - 1 Real Univalle"));
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+            assertThat(posiciones.findById(5001L)).get().extracting(p -> p.aFila().puntos()).isEqualTo(3);
+            assertThat(posiciones.findById(5002L)).get().extracting(p -> p.aFila().perdidos()).isEqualTo(1);
+        });
     }
 }
