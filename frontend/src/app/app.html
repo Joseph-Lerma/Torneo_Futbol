@@ -1,5 +1,13 @@
 <nav>
   <a routerLink="/tablas">Tablas</a> |
   <a routerLink="/calendario">Calendario</a>
+  <span class="sesion">
+    @if (auth.autenticado()) {
+      {{ auth.usuario() }}
+      <button type="button" (click)="auth.logout()">Salir</button>
+    } @else {
+      <button type="button" (click)="auth.login()">Iniciar sesión</button>
+    }
+  </span>
 </nav>
 <router-outlet />

@@ -1,12 +1,23 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { Auth } from './core/servicios/auth';
+
+const auth = {
+  autenticado: signal(false),
+  usuario: signal<string | null>(null),
+  login: vi.fn(),
+  logout: vi.fn(),
+};
 
 describe('App', () => {
   beforeEach(async () => {
+    auth.autenticado.set(false);
+    auth.usuario.set(null);
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), { provide: Auth, useValue: auth }],
     }).compileComponents();
   });
 
@@ -23,5 +34,24 @@ describe('App', () => {
     const nav = compiled.querySelector('nav')?.textContent;
     expect(nav).toContain('Tablas');
     expect(nav).toContain('Calendario');
+  });
+
+  it('sin sesión ofrece iniciar sesión', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const boton = (fixture.nativeElement as HTMLElement).querySelector('.sesion button') as HTMLButtonElement;
+    expect(boton.textContent).toContain('Iniciar sesión');
+    boton.click();
+    expect(auth.login).toHaveBeenCalled();
+  });
+
+  it('con sesión muestra el usuario y el botón de salir', async () => {
+    auth.autenticado.set(true);
+    auth.usuario.set('organizador');
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const sesion = (fixture.nativeElement as HTMLElement).querySelector('.sesion')?.textContent;
+    expect(sesion).toContain('organizador');
+    expect(sesion).toContain('Salir');
   });
 });

@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet, RouterLink } from '@angular/router';
+import { Auth } from './core/servicios/auth';
 
 @Component({
   imports: [RouterOutlet, RouterLink],
@@ -8,5 +9,5 @@ import { RouterOutlet, RouterLink } from '@angular/router';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('torneo-frontend');
+  protected readonly auth = inject(Auth);
 }
