@@ -3,6 +3,9 @@ package co.edu.univalle.torneo.service;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import co.edu.univalle.torneo.dto.JugadorRequest;
 import co.edu.univalle.torneo.dto.JugadorResponse;
 import co.edu.univalle.torneo.exception.RecursoNoEncontradoException;
@@ -18,10 +21,10 @@ public class JugadorService {
     private final EquipoService equipos;
     private final AlmacenamientoService almacenamiento;
 
-
-    public JugadorService(JugadorRepository jugadores, EquipoService equipos) {
+    public JugadorService(JugadorRepository jugadores, EquipoService equipos, AlmacenamientoService almacenamiento) {
         this.jugadores = jugadores;
         this.equipos = equipos;
+        this.almacenamiento = almacenamiento;
     }
 
     @Transactional
@@ -55,12 +58,6 @@ public class JugadorService {
     JugadorResponse aResponse(Jugador j) {
         return new JugadorResponse(j.getId(), j.getNombre(), j.getDocumento(), j.getNumero(),
                 j.getEquipo().getId(), j.getFotoClave() != null);
-    }
-
-    public JugadorService(JugadorRepository jugadores, EquipoService equipos, AlmacenamientoService almacenamiento) {
-        this.jugadores = jugadores;
-        this.equipos = equipos;
-        this.almacenamiento = almacenamiento;
     }
 
     @Transactional

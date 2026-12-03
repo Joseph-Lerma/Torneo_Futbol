@@ -2,7 +2,10 @@ package co.edu.univalle.torneo.controller;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import co.edu.univalle.torneo.dto.JugadorRequest;
 import co.edu.univalle.torneo.dto.JugadorResponse;
 import co.edu.univalle.torneo.service.JugadorService;
@@ -41,6 +44,5 @@ public class JugadorController {
                 .contentType(MediaType.parseMediaType(obj.response().contentType()))
                 .body(obj.asByteArray());
     }
-
-
 }
+
