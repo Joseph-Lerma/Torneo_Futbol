@@ -83,6 +83,8 @@ services:
       DB_USER: torneo
       DB_PASSWORD: torneo
       RABBITMQ_HOST: rabbitmq
+      KEYCLOAK_JWK_URI: http://keycloak:8080/realms/torneo/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/torneo
 
       MINIO_ENDPOINT: http://minio:9000
       MINIO_ACCESS_KEY: minio
@@ -105,6 +107,8 @@ services:
       DB_USER: estadisticas
       DB_PASSWORD: estadisticas
       RABBITMQ_HOST: rabbitmq
+      KEYCLOAK_JWK_URI: http://keycloak:8080/realms/torneo/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/torneo
     ports:
       - "8082:8082"
     networks: [torneo-red]
