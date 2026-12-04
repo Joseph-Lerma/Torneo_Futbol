@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import co.edu.univalle.torneo.dto.JugadorRequest;
@@ -22,6 +23,7 @@ public class JugadorController {
     }
 
     @PostMapping("/equipos/{equipoId}/jugadores")
+    @PreAuthorize("hasAnyRole('organizador','delegado')")
     @ResponseStatus(HttpStatus.CREATED)
     public JugadorResponse inscribir(@PathVariable Long equipoId, @Valid @RequestBody JugadorRequest req) {
         return service.inscribir(equipoId, req);
@@ -32,6 +34,7 @@ public class JugadorController {
         return service.plantilla(equipoId);
     }
 
+    @PreAuthorize("hasAnyRole('organizador','delegado')")
     @PostMapping(value = "/jugadores/{id}/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public JugadorResponse subirFoto(@PathVariable Long id, @RequestParam("archivo") MultipartFile archivo) {
         return service.subirFoto(id, archivo);

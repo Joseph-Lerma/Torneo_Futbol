@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -27,11 +28,13 @@ public class EquipoController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('organizador')")
     @ResponseStatus(HttpStatus.CREATED)
     public EquipoResponse crear(@Valid @RequestBody EquipoRequest req) {
         return service.crear(req);
     }
 
+    @PreAuthorize("hasAnyRole('organizador','delegado')")
     @PostMapping(
             value = "/{id}/escudo",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE

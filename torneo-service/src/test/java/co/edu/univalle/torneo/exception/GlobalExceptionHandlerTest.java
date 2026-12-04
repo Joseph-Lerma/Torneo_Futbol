@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.*;
@@ -61,6 +62,13 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void sinElRolPedido_devuelve403() throws Exception {
+        mockMvc.perform(get("/demo/prohibido"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.mensaje").value("No tiene permiso para esta operación"));
+    }
+
+    @Test
     void errorInesperado_devuelve500SinFiltrarDetalles()
             throws Exception {
         mockMvc.perform(get("/demo/error"))
@@ -100,10 +108,14 @@ class GlobalExceptionHandlerTest {
             throw new ReglaDeNegocioException("Regla violada");
         }
 
+        @GetMapping("/prohibido")
+        public void prohibido() {
+            throw new AccessDeniedException("Access Denied");
+        }
+
         @GetMapping("/error")
         public void error() {
             throw new IllegalStateException("boom");
         }
     }
 }
-

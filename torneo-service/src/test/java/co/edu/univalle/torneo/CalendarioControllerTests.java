@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -41,9 +39,7 @@ class CalendarioControllerTests {
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.webAppContextSetup(contexto)
-                .defaultResponseCharacterEncoding(StandardCharsets.UTF_8)
-                .build();
+        mvc = MvcDePrueba.crear(contexto);
     }
 
     @Test
@@ -55,7 +51,7 @@ class CalendarioControllerTests {
         jugadores.save(jugador(c, 7));          // c llega a 7 y debe entrar; d se queda en 6
 
         int n = equipos.findHabilitados(7L).size();
-        mvc.perform(post("/api/calendario/generar"))
+        mvc.perform(post("/api/calendario/generar").with(MvcDePrueba.ORGANIZADOR))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.partidos").value(n * (n - 1) / 2));
 
@@ -74,8 +70,8 @@ class CalendarioControllerTests {
     void noDejaGenerarDosVeces() throws Exception {
         equipoCon(7);
         equipoCon(7);
-        mvc.perform(post("/api/calendario/generar")).andExpect(status().isCreated());
-        mvc.perform(post("/api/calendario/generar"))
+        mvc.perform(post("/api/calendario/generar").with(MvcDePrueba.ORGANIZADOR)).andExpect(status().isCreated());
+        mvc.perform(post("/api/calendario/generar").with(MvcDePrueba.ORGANIZADOR))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.mensaje").value("El calendario ya fue generado"));
     }

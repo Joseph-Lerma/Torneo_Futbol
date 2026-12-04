@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -95,6 +96,17 @@ public class GlobalExceptionHandler {
         return construir(
                 HttpStatus.CONFLICT,
                 ex.getMessage(),
+                Map.of()
+        );
+    }
+
+    // Token válido pero sin el rol que pide la operación (@PreAuthorize)
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiError> sinPermiso(AccessDeniedException ex) {
+
+        return construir(
+                HttpStatus.FORBIDDEN,
+                "No tiene permiso para esta operación",
                 Map.of()
         );
     }

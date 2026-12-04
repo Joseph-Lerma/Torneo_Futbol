@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +14,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import com.jayway.jsonpath.JsonPath;
@@ -32,9 +30,7 @@ class EquipoControllerTests {
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.webAppContextSetup(contexto)
-                .defaultResponseCharacterEncoding(StandardCharsets.UTF_8)
-                .build();
+        mvc = MvcDePrueba.crear(contexto);
     }
 
     @Test
@@ -72,7 +68,7 @@ class EquipoControllerTests {
     }
 
     private ResultActions crear(String nombre, String delegado) throws Exception {
-        return mvc.perform(post("/api/equipos")
+        return mvc.perform(post("/api/equipos").with(MvcDePrueba.ORGANIZADOR)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"nombre\":\"" + nombre + "\",\"delegado\":\"" + delegado + "\"}"));
     }
