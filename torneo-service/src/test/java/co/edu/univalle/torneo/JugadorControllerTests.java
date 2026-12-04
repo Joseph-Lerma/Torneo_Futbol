@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +14,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import com.jayway.jsonpath.JsonPath;
@@ -32,9 +30,7 @@ class JugadorControllerTests {
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.webAppContextSetup(contexto)
-                .defaultResponseCharacterEncoding(StandardCharsets.UTF_8)
-                .build();
+        mvc = MvcDePrueba.crear(contexto);
     }
 
     @Test
@@ -77,7 +73,7 @@ class JugadorControllerTests {
     }
 
     private long crearEquipo() throws Exception {
-        String cuerpo = mvc.perform(post("/api/equipos")
+        String cuerpo = mvc.perform(post("/api/equipos").with(MvcDePrueba.ORGANIZADOR)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nombre\":\"Equipo " + System.nanoTime() + "\",\"delegado\":\"delegado\"}"))
                 .andExpect(status().isCreated())
@@ -87,7 +83,7 @@ class JugadorControllerTests {
 
     private ResultActions inscribir(long equipo, String nombre, int numero) throws Exception {
         String documento = "DOC-" + System.nanoTime();
-        return mvc.perform(post("/api/equipos/{id}/jugadores", equipo)
+        return mvc.perform(post("/api/equipos/{id}/jugadores", equipo).with(MvcDePrueba.ORGANIZADOR)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"nombre\":\"" + nombre + "\",\"documento\":\"" + documento + "\",\"numero\":" + numero + "}"));
     }
