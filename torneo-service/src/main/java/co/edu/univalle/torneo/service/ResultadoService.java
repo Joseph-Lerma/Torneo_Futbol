@@ -10,6 +10,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import co.edu.univalle.torneo.dominio.ValidadorResultado;
 import co.edu.univalle.torneo.dto.PartidoResponse;
 import co.edu.univalle.torneo.dto.ResultadoRequest;
 import co.edu.univalle.torneo.evento.PartidoFinalizado;
@@ -47,6 +48,7 @@ public class ResultadoService {
             throw new ReglaDeNegocioException("El partido ya tiene resultado");
         }
         List<Jugador> anotadores = cargarAnotadores(req.anotadores());
+        validar(p, req, anotadores);
         guardar(p, req, anotadores);
         return PartidoResponse.de(p);
     }
@@ -65,6 +67,12 @@ public class ResultadoService {
             if (j == null) throw new RecursoNoEncontradoException("Jugador " + id + " no existe");
             return j;
         }).toList();
+    }
+
+    private void validar(Partido p, ResultadoRequest req, List<Jugador> anotadores) {
+        ValidadorResultado.validar(p.getLocal().getId(), req.golesLocal(),
+                p.getVisitante().getId(), req.golesVisitante(),
+                anotadores.stream().map(j -> j.getEquipo().getId()).toList());
     }
 
     private void guardar(Partido p, ResultadoRequest req, List<Jugador> anotadores) {
