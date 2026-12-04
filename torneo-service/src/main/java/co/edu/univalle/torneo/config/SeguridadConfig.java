@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
@@ -24,6 +25,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /** Valida el JWT de Keycloak. Las consultas (GET) son públicas; todo lo demás pide sesión. */
 @Configuration
+@EnableMethodSecurity   // los roles de cada operación van con @PreAuthorize en los controladores
 public class SeguridadConfig {
 
     @Bean

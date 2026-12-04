@@ -15,6 +15,7 @@ import org.springframework.web.context.WebApplicationContext;
 final class MvcDePrueba {
 
     static final RequestPostProcessor ORGANIZADOR = jwt().authorities(new SimpleGrantedAuthority("ROLE_organizador"));
+    static final RequestPostProcessor DELEGADO = jwt().authorities(new SimpleGrantedAuthority("ROLE_delegado"));
 
     private MvcDePrueba() {}
 
