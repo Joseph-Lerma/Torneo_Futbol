@@ -88,15 +88,15 @@ curl -X POST http://localhost:8080/realms/torneo/protocol/openid-connect/token \
 
 ### Comprobar que los servicios se comunican
 
-Desde `infra/`:
+Con todo levantado, desde `infra/` en PowerShell:
 
-```bash
-curl -X POST http://localhost:8081/api/pruebas/partido-finalizado
-docker compose logs estadisticas-service --tail 5
+```powershell
+powershell -ExecutionPolicy Bypass -File .\verificar-evento.ps1
 ```
 
-El log de `estadisticas-service` debe mostrar `Evento PartidoFinalizado recibido`.
-Este endpoint es temporal (SCRUM-126): se elimina cuando exista el registro real de resultados.
+Registra un resultado 2-1 con el usuario `organizador` y mide cuánto tarda la tabla de
+`estadisticas-service` en cambiar (la meta es menos de 5 s). Necesita la base vacía o con
+partidos sin resultado; si ya no quedan, reinicia con `docker compose down -v`.
 
 ## Frontend
 
