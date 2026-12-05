@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import co.edu.univalle.estadisticas.dominio.CalculadoraTabla;
 import co.edu.univalle.estadisticas.dto.FilaTablaResponse;
+import co.edu.univalle.estadisticas.dto.GoleadorResponse;
 import co.edu.univalle.estadisticas.evento.PartidoFinalizado;
 import co.edu.univalle.estadisticas.model.Goleador;
 import co.edu.univalle.estadisticas.model.PosicionEquipo;
@@ -55,5 +56,12 @@ public class TablaService {
                 .sorted(Comparator.comparing(PosicionEquipo::aFila, CalculadoraTabla.ORDEN_TABLA))
                 .toList();
         return IntStream.range(0, filas.size()).mapToObj(i -> FilaTablaResponse.de(i + 1, filas.get(i))).toList();
+    }
+
+    /** Goleadores de mayor a menor; con los mismos goles, por nombre. */
+    @Transactional(readOnly = true)
+    public List<GoleadorResponse> goleadores() {
+        List<Goleador> lista = goleadores.findAllByOrderByGolesDescNombreAsc();
+        return IntStream.range(0, lista.size()).mapToObj(i -> GoleadorResponse.de(i + 1, lista.get(i))).toList();
     }
 }
