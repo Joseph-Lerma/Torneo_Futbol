@@ -1,0 +1,5 @@
+.filtros { display: flex; gap: 1rem; margin-bottom: 1rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid #ddd; padding: 0.3rem 0.5rem; text-align: left; }
+.marcador { text-align: center; font-weight: bold; }
+.paginas { margin-top: 0.5rem; display: flex; gap: 1rem; align-items: center; }

@@ -1,1 +1,52 @@
-<p>calendario works!</p>
+<h2>Calendario</h2>
+
+<div class="filtros">
+  <label>Jornada
+    <input type="number" min="1" #j (change)="jornada(j.value)" />
+  </label>
+  <label>Equipo
+    <select #e (change)="equipo(e.value)">
+      <option value="">Todos</option>
+      @for (eq of partidos.equipos(); track eq.id) {
+      <option [value]="eq.id">{{ eq.nombre }}</option>
+      }
+    </select>
+  </label>
+  <label>Estado
+    <select #s (change)="estado(s.value)">
+      <option value="">Todos</option>
+      <option value="PROGRAMADO">Programado</option>
+      <option value="FINALIZADO">Finalizado</option>
+    </select>
+  </label>
+</div>
+
+@if (partidos.resultado(); as pagina) {
+<table>
+  <thead>
+  <tr><th>Jornada</th><th>Local</th><th>Resultado</th><th>Visitante</th><th>Fecha</th><th>Escenario</th></tr>
+  </thead>
+  <tbody>
+  @for (p of pagina.content; track p.id) {
+  <tr>
+    <td>{{ p.jornada }}</td>
+    <td>{{ p.local }}</td>
+    <td class="marcador">
+      @if (p.estado === 'FINALIZADO') { {{ p.golesLocal }} - {{ p.golesVisitante }} } @else { vs }
+    </td>
+    <td>{{ p.visitante }}</td>
+    <td>{{ p.fechaHora ? (p.fechaHora | date: 'dd/MM HH:mm') : 'Por programar' }}</td>
+    <td>{{ p.escenario ?? '' }}</td>
+  </tr>
+  } @empty {
+  <tr><td colspan="6">No hay partidos con esos filtros.</td></tr>
+  }
+  </tbody>
+</table>
+
+<div class="paginas">
+  <button type="button" [disabled]="pagina.number === 0" (click)="partidos.irA(pagina.number - 1)">Anterior</button>
+  Página {{ pagina.number + 1 }} de {{ pagina.totalPages || 1 }} · {{ pagina.totalElements }} partidos
+  <button type="button" [disabled]="pagina.number + 1 >= pagina.totalPages" (click)="partidos.irA(pagina.number + 1)">Siguiente</button>
+</div>
+}
