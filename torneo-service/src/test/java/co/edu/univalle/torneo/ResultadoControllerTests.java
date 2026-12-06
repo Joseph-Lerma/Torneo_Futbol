@@ -3,6 +3,7 @@ package co.edu.univalle.torneo;
 import static co.edu.univalle.torneo.MvcDePrueba.ORGANIZADOR;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -19,6 +20,7 @@ import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -32,7 +34,10 @@ import co.edu.univalle.torneo.repository.GolRepository;
 import co.edu.univalle.torneo.repository.JugadorRepository;
 import co.edu.univalle.torneo.repository.PartidoRepository;
 
-/** HU-07: un 3-1 con tres anotadores se rechaza; con cuatro se acepta y el partido queda finalizado. */
+/**
+ * HU-07: un 3-1 con tres anotadores se rechaza; con cuatro se acepta y el partido queda finalizado.
+ * HU-17: corregir reemplaza el resultado y los anotadores y sube la versión del evento.
+ */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @Transactional
@@ -87,9 +92,39 @@ class ResultadoControllerTests {
         assertEquals(4, evento.goles().size());
     }
 
+    @Test
+    void corregirUnDosACeroAUnoAUnoReemplazaElResultadoYSubeLaVersion() throws Exception {
+        registrar(2, 0, List.of(nueve, siete)).andExpect(status().isOk());
+        corregir(1, 1, List.of(nueve, diez))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.golesLocal").value(1))
+                .andExpect(jsonPath("$.golesVisitante").value(1));
+
+        assertEquals(2, goles.findAll().stream().filter(g -> g.getPartido().getId().equals(partido.getId())).count());
+        PartidoFinalizado correccion = eventos.stream(PartidoFinalizado.class).reduce((a, b) -> b).orElseThrow();
+        assertEquals(2, correccion.version());
+        assertEquals(1, correccion.golesVisitante());
+    }
+
+    @Test
+    void noSeCorrigeUnPartidoSinResultado() throws Exception {
+        corregir(1, 0, List.of(nueve))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensaje").value("El partido no tiene resultado para corregir"));
+    }
+
     private ResultActions registrar(int gl, int gv, List<Long> anotadores) throws Exception {
+        return enviar(post("/api/partidos/{id}/resultado", partido.getId()), gl, gv, anotadores);
+    }
+
+    private ResultActions corregir(int gl, int gv, List<Long> anotadores) throws Exception {
+        return enviar(put("/api/partidos/{id}/resultado", partido.getId()), gl, gv, anotadores);
+    }
+
+    private ResultActions enviar(MockHttpServletRequestBuilder peticion, int gl, int gv, List<Long> anotadores)
+            throws Exception {
         String ids = anotadores.stream().map(String::valueOf).collect(Collectors.joining(","));
-        return mvc.perform(post("/api/partidos/{id}/resultado", partido.getId()).with(ORGANIZADOR)
+        return mvc.perform(peticion.with(ORGANIZADOR)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"golesLocal\":" + gl + ",\"golesVisitante\":" + gv + ",\"anotadores\":[" + ids + "]}"));
     }
@@ -110,4 +145,3 @@ class ResultadoControllerTests {
         return jugadores.save(j).getId();
     }
 }
-
