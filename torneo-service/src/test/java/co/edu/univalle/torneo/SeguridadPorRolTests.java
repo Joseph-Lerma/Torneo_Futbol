@@ -1,6 +1,6 @@
 package co.edu.univalle.torneo;
 
-import static co.edu.univalle.torneo.MvcDePrueba.DELEGADO;
+import static co.edu.univalle.torneo.MvcDePrueba.delegadoDe;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -36,7 +36,7 @@ class SeguridadPorRolTests {
 
     @Test
     void elDelegadoNoInscribeEquipos() throws Exception {
-        mvc.perform(post("/api/equipos").with(DELEGADO)
+        mvc.perform(post("/api/equipos").with(delegadoDe(1L))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nombre\":\"Rol " + System.nanoTime() + "\",\"delegado\":\"d\"}"))
                 .andExpect(status().isForbidden())
@@ -45,13 +45,14 @@ class SeguridadPorRolTests {
 
     @Test
     void elDelegadoNoGeneraElCalendario() throws Exception {
-        mvc.perform(post("/api/calendario/generar").with(DELEGADO))
+        mvc.perform(post("/api/calendario/generar").with(delegadoDe(1L)))
                 .andExpect(status().isForbidden());
     }
 
     @Test
-    void elDelegadoSiInscribeJugadores() throws Exception {
-        mvc.perform(post("/api/equipos/{id}/jugadores", equipo()).with(DELEGADO)
+    void elDelegadoSiInscribeJugadoresEnSuEquipo() throws Exception {
+        Long suEquipo = equipo();
+        mvc.perform(post("/api/equipos/{id}/jugadores", suEquipo).with(delegadoDe(suEquipo))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nombre\":\"Ana\",\"documento\":\"ROL-" + System.nanoTime() + "\",\"numero\":5}"))
                 .andExpect(status().isCreated());
