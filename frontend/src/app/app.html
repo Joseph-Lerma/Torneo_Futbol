@@ -1,6 +1,12 @@
 <nav>
   <a routerLink="/tablas">Tablas</a> |
   <a routerLink="/calendario">Calendario</a>
+  @if (auth.esOrganizador() || auth.esDelegado()) {
+    | <a class="admin" routerLink="/admin/inscripcion">Inscripción</a>
+  }
+  @if (auth.esOrganizador()) {
+    | <a routerLink="/admin/partidos">Partidos</a>
+  }
   <span class="sesion">
     @if (auth.autenticado()) {
       {{ auth.usuario() }}

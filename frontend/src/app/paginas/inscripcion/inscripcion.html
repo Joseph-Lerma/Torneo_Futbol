@@ -1,0 +1,30 @@
+<h2>Inscripción</h2>
+
+@if (aviso()) { <p class="aviso">{{ aviso() }}</p> }
+@if (error()) { <p class="error">{{ error() }}</p> }
+
+@if (auth.esOrganizador()) {
+  <form class="equipo" (submit)="inscribirEquipo($event, nombre.value, delegado.value, escudo.files?.[0])">
+    <h3>Nuevo equipo</h3>
+    <label>Nombre <input #nombre name="nombre" /></label>
+    <label>Delegado <input #delegado name="delegado" /></label>
+    <label>Escudo <input #escudo type="file" accept="image/*" /></label>
+    <button type="submit">Inscribir equipo</button>
+  </form>
+}
+
+<form class="jugador" (submit)="inscribirJugador($event, equipo.value, jnombre.value, documento.value, numero.value, foto.files?.[0])">
+  <h3>Nuevo jugador</h3>
+  <label>Equipo
+    <select #equipo [disabled]="!auth.esOrganizador()">
+      @for (eq of equiposDisponibles(); track eq.id) {
+        <option [value]="eq.id">{{ eq.nombre }}</option>
+      }
+    </select>
+  </label>
+  <label>Nombre <input #jnombre /></label>
+  <label>Documento <input #documento /></label>
+  <label>Número <input #numero type="number" min="1" /></label>
+  <label>Foto <input #foto type="file" accept="image/*" /></label>
+  <button type="submit">Inscribir jugador</button>
+</form>

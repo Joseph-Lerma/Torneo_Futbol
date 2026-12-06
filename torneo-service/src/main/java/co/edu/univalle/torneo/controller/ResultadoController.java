@@ -23,4 +23,11 @@ public class ResultadoController {
     public PartidoResponse registrar(@PathVariable Long id, @Valid @RequestBody ResultadoRequest req) {
         return resultados.registrar(id, req);
     }
+
+    /** PUT /api/partidos/{id}/resultado (RF-11) */
+    @PutMapping
+    @PreAuthorize("hasRole('organizador')")
+    public PartidoResponse corregir(@PathVariable Long id, @Valid @RequestBody ResultadoRequest req) {
+        return resultados.corregir(id, req);
+    }
 }

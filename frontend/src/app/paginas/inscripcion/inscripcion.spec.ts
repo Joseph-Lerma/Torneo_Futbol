@@ -1,0 +1,63 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { computed, signal } from '@angular/core';
+import { of, throwError } from 'rxjs';
+import { Inscripcion } from './inscripcion';
+import { Administracion } from '../../core/servicios/administracion';
+import { Auth } from '../../core/servicios/auth';
+import { Partidos } from '../../core/servicios/partidos';
+
+describe('Inscripcion', () => {
+  let fixture: ComponentFixture<Inscripcion>;
+  const roles = signal<string[]>(['organizador']);
+  const auth = { roles, esOrganizador: computed(() => roles().includes('organizador')), equipoId: signal<number | null>(3) };
+  const partidos = { equipos: signal([{ id: 3, nombre: 'Real Univalle' }]), cargarEquipos: vi.fn() };
+  const admin = { crearEquipo: vi.fn(), subirEscudo: vi.fn(), inscribirJugador: vi.fn(), subirFoto: vi.fn() };
+
+  async function crear(conRoles: string[]) {
+    roles.set(conRoles);
+    await TestBed.configureTestingModule({
+      imports: [Inscripcion],
+      providers: [
+        { provide: Auth, useValue: auth },
+        { provide: Partidos, useValue: partidos },
+        { provide: Administracion, useValue: admin },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(Inscripcion);
+    await fixture.whenStable();
+  }
+
+  const html = () => fixture.nativeElement as HTMLElement;
+
+  function enviar(selector: string, valores: string[]) {
+    html().querySelectorAll<HTMLInputElement>(`${selector} input:not([type=file]):not([type=hidden])`)
+      .forEach((input, i) => (input.value = valores[i]));
+    html().querySelector<HTMLFormElement>(selector)!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+  }
+
+  it('el organizador inscribe un equipo y ve la confirmación', async () => {
+    await crear(['organizador']);
+    admin.crearEquipo.mockReturnValue(of({ id: 9, nombre: 'Visca Barça' }));
+    enviar('form.equipo', ['Visca Barça', 'Ana']);
+    expect(admin.crearEquipo).toHaveBeenCalledWith('Visca Barça', 'Ana');
+    expect(html().querySelector('.aviso')?.textContent).toContain('Visca Barça');
+  });
+
+  it('el delegado no ve el formulario de equipo e inscribe en su equipo', async () => {
+    await crear(['delegado']);
+    expect(html().querySelector('form.equipo')).toBeNull();
+    admin.inscribirJugador.mockReturnValue(of({ id: 1, nombre: 'Ana', numero: 9 }));
+    enviar('form.jugador', ['Ana', 'CC-1', '9']);
+    expect(admin.inscribirJugador).toHaveBeenCalledWith(3, 'Ana', 'CC-1', 9);
+  });
+
+  it('muestra el error que devuelve el backend', async () => {
+    await crear(['organizador']);
+    admin.inscribirJugador.mockReturnValue(throwError(() => new HttpErrorResponse({
+      status: 409, error: { mensaje: 'El número 9 ya está en uso en este equipo' } })));
+    enviar('form.jugador', ['Ana', 'CC-1', '9']);
+    expect(html().querySelector('.error')?.textContent).toContain('El número 9 ya está en uso');
+  });
+});
