@@ -18,6 +18,18 @@ public record FilaTabla(String equipo, int jugados, int ganados, int empatados, 
         return ganados * PUNTOS_VICTORIA + empatados * PUNTOS_EMPATE;
     }
 
+    /** Deshace un partido ya sumado (corrección de resultado, HU-17), con las mismas reglas de sumarPartido. */
+    public FilaTabla quitarPartido(int golesHechos, int golesRecibidos) {
+        FilaTabla partido = vacia(equipo).sumarPartido(golesHechos, golesRecibidos);
+        return new FilaTabla(equipo,
+                jugados - partido.jugados,
+                ganados - partido.ganados,
+                empatados - partido.empatados,
+                perdidos - partido.perdidos,
+                golesAFavor - partido.golesAFavor,
+                golesEnContra - partido.golesEnContra);
+    }
+
     public FilaTabla sumarPartido(int golesHechos, int golesRecibidos) {
         boolean gano = golesHechos > golesRecibidos;
         boolean empato = golesHechos == golesRecibidos;

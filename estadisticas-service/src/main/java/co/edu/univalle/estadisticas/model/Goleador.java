@@ -33,6 +33,10 @@ public class Goleador {
         goles++;
     }
 
+    public void quitarGol() {
+        goles--;
+    }
+
     public Long getJugadorId() { return jugadorId; }
     public String getNombre() { return nombre; }
     public int getNumero() { return numero; }
