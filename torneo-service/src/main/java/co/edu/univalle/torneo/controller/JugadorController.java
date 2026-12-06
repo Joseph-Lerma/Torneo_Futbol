@@ -23,7 +23,7 @@ public class JugadorController {
     }
 
     @PostMapping("/equipos/{equipoId}/jugadores")
-    @PreAuthorize("hasAnyRole('organizador','delegado')")
+    @PreAuthorize("hasRole('organizador') or (hasRole('delegado') and @frontera.esSuEquipo(#equipoId, authentication))")
     @ResponseStatus(HttpStatus.CREATED)
     public JugadorResponse inscribir(@PathVariable Long equipoId, @Valid @RequestBody JugadorRequest req) {
         return service.inscribir(equipoId, req);
@@ -34,7 +34,7 @@ public class JugadorController {
         return service.plantilla(equipoId);
     }
 
-    @PreAuthorize("hasAnyRole('organizador','delegado')")
+    @PreAuthorize("hasRole('organizador') or (hasRole('delegado') and @frontera.esSuJugador(#id, authentication))")
     @PostMapping(value = "/jugadores/{id}/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public JugadorResponse subirFoto(@PathVariable Long id, @RequestParam("archivo") MultipartFile archivo) {
         return service.subirFoto(id, archivo);
@@ -45,4 +45,5 @@ public class JugadorController {
         return RespuestaImagen.de(service.foto(id));
     }
 }
+
 

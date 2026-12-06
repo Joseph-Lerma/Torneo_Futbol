@@ -15,9 +15,14 @@ import org.springframework.web.context.WebApplicationContext;
 final class MvcDePrueba {
 
     static final RequestPostProcessor ORGANIZADOR = jwt().authorities(new SimpleGrantedAuthority("ROLE_organizador"));
-    static final RequestPostProcessor DELEGADO = jwt().authorities(new SimpleGrantedAuthority("ROLE_delegado"));
 
     private MvcDePrueba() {}
+
+    /** Token de delegado con el equipo que Keycloak pone en el claim equipo_id. */
+    static RequestPostProcessor delegadoDe(Long equipoId) {
+        return jwt().jwt(j -> j.claim("equipo_id", String.valueOf(equipoId)))
+                .authorities(new SimpleGrantedAuthority("ROLE_delegado"));
+    }
 
     static MockMvc crear(WebApplicationContext contexto) {
         return MockMvcBuilders.webAppContextSetup(contexto)
@@ -26,3 +31,4 @@ final class MvcDePrueba {
                 .build();
     }
 }
+

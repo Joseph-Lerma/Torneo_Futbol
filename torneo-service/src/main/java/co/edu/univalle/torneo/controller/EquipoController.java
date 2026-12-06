@@ -34,7 +34,7 @@ public class EquipoController {
         return service.crear(req);
     }
 
-    @PreAuthorize("hasAnyRole('organizador','delegado')")
+    @PreAuthorize("hasRole('organizador') or (hasRole('delegado') and @frontera.esSuEquipo(#id, authentication))")
     @PostMapping(
             value = "/{id}/escudo",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE
