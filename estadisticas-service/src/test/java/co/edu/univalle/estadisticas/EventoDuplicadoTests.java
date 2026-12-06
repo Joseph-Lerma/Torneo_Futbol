@@ -1,12 +1,11 @@
 package co.edu.univalle.estadisticas;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +32,7 @@ class EventoDuplicadoTests {
         enviar(evento);
         enviar(evento(8899, 1, 8003L, 8004L)); // la cola entrega en orden: cuando este llega, las dos copias ya pasaron
 
-        await().atMost(Duration.ofSeconds(5)).until(() -> aplicados.existsByPartidoIdAndVersion(8899L, 1));
+        await().atMost(Duration.ofSeconds(5)).until(() -> aplicados.findTopByPartidoIdOrderByVersionDesc(8899L).isPresent());
         assertThat(posiciones.findById(8001L).orElseThrow().aFila().jugados()).isEqualTo(1);
         assertThat(posiciones.findById(8002L).orElseThrow().aFila().puntos()).isZero();
     }
@@ -43,7 +42,8 @@ class EventoDuplicadoTests {
         enviar(evento(8802, 1, 8005L, 8006L));
         enviar(evento(8802, 2, 8005L, 8006L));
 
-        await().atMost(Duration.ofSeconds(5)).until(() -> aplicados.existsByPartidoIdAndVersion(8802L, 2));
+        await().atMost(Duration.ofSeconds(5)).until(() -> aplicados.findTopByPartidoIdOrderByVersionDesc(8802L)
+                .map(a -> a.getVersion() == 2).orElse(false));
     }
 
     private void enviar(PartidoFinalizado e) {
