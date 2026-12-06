@@ -47,6 +47,24 @@ public class ResultadoService {
         if (p.getEstado() == EstadoPartido.FINALIZADO) {
             throw new ReglaDeNegocioException("El partido ya tiene resultado");
         }
+        return aplicar(p, req);
+    }
+
+    /**
+     * RF-11: reemplaza el resultado de un partido finalizado. Sube la versión, así estadisticas-service
+     * deshace el resultado anterior y aplica este, sin sumar el partido dos veces.
+     */
+    @Transactional
+    public PartidoResponse corregir(Long partidoId, ResultadoRequest req) {
+        Partido p = buscar(partidoId);
+        if (p.getEstado() != EstadoPartido.FINALIZADO) {
+            throw new ReglaDeNegocioException("El partido no tiene resultado para corregir");
+        }
+        goles.deleteByPartido(p);
+        return aplicar(p, req);
+    }
+
+    private PartidoResponse aplicar(Partido p, ResultadoRequest req) {
         List<Jugador> anotadores = cargarAnotadores(req.anotadores());
         validar(p, req, anotadores);
         guardar(p, req, anotadores);
@@ -94,4 +112,3 @@ public class ResultadoService {
                 p.getGolesLocal(), p.getGolesVisitante(), lista, Instant.now());
     }
 }
-
