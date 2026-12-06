@@ -5,9 +5,12 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AuthorizationEventPublisher;
+import org.springframework.security.authorization.SpringAuthorizationEventPublisher;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -41,6 +44,12 @@ public class SeguridadConfig {
                         .authenticationEntryPoint(noAutenticado))
                 .exceptionHandling(e -> e.authenticationEntryPoint(noAutenticado));
         return http.build();
+    }
+
+    /** Hace que los rechazos (de URL y de @PreAuthorize) se publiquen como eventos; los escucha RegistroRechazos. */
+    @Bean
+    AuthorizationEventPublisher publicadorDeRechazos(ApplicationEventPublisher eventos) {
+        return new SpringAuthorizationEventPublisher(eventos);
     }
 
     @Bean
