@@ -1,31 +1,61 @@
-<h2>Tabla de posiciones</h2>
-<table class="posiciones">
-  <thead>
-  <tr><th>#</th><th>Equipo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr>
-  </thead>
-  <tbody>
-  @for (f of estadisticas.posiciones(); track f.equipoId) {
-  <tr>
-    <td>{{ f.posicion }}</td><td>{{ f.equipo }}</td><td>{{ f.jugados }}</td><td>{{ f.ganados }}</td>
-    <td>{{ f.empatados }}</td><td>{{ f.perdidos }}</td><td>{{ f.golesAFavor }}</td>
-    <td>{{ f.golesEnContra }}</td><td>{{ f.diferenciaGoles }}</td><td class="puntos">{{ f.puntos }}</td>
-  </tr>
-  } @empty {
-  <tr><td colspan="10">Todavía no hay partidos jugados.</td></tr>
-  }
-  </tbody>
-</table>
+<div class="cabecera">
+  <div>
+    <p class="etiqueta">Temporada 2026</p>
+    <h1>Así va el torneo</h1>
+  </div>
+  <p class="nota">Se actualiza sola cada vez que termina un partido.</p>
+</div>
 
-<h2>Goleadores</h2>
-<table class="goleadores">
-  <thead>
-  <tr><th>#</th><th>Jugador</th><th>Número</th><th>Equipo</th><th>Goles</th></tr>
-  </thead>
-  <tbody>
-  @for (g of estadisticas.goleadores(); track g.jugadorId) {
-  <tr><td>{{ g.posicion }}</td><td>{{ g.nombre }}</td><td>{{ g.numero }}</td><td>{{ g.equipo }}</td><td>{{ g.goles }}</td></tr>
-  } @empty {
-  <tr><td colspan="5">Todavía no hay goles.</td></tr>
-  }
-  </tbody>
-</table>
+<div class="rejilla">
+  <section>
+    <h2>Tabla de posiciones</h2>
+    <table class="posiciones">
+      <thead>
+      <tr>
+        <th class="num">#</th><th>Equipo</th><th class="num">PJ</th><th class="num">PG</th><th class="num">PE</th>
+        <th class="num">PP</th><th class="num">GF</th><th class="num">GC</th><th class="num">DG</th><th class="num">Pts</th>
+      </tr>
+      </thead>
+      <tbody>
+      @for (f of estadisticas.posiciones(); track f.equipoId) {
+      <tr [class.lider]="f.posicion === 1" [class.podio]="f.posicion <= 3">
+        <td class="num"><span class="pos">{{ f.posicion }}</span></td>
+        <td class="equipo"><span class="escudo">{{ f.equipo.charAt(0) }}</span>{{ f.equipo }}</td>
+        <td class="num">{{ f.jugados }}</td><td class="num">{{ f.ganados }}</td><td class="num">{{ f.empatados }}</td>
+        <td class="num">{{ f.perdidos }}</td><td class="num">{{ f.golesAFavor }}</td><td class="num">{{ f.golesEnContra }}</td>
+        <td class="num dg" [class.positiva]="f.diferenciaGoles > 0" [class.negativa]="f.diferenciaGoles < 0">{{ f.diferenciaGoles > 0 ? '+' : '' }}{{ f.diferenciaGoles }}</td>
+        <td class="num puntos">{{ f.puntos }}</td>
+      </tr>
+      } @empty {
+      <tr><td colspan="10" class="vacio">Todavía no hay partidos jugados.</td></tr>
+      }
+      </tbody>
+    </table>
+    <p class="leyenda">PJ jugados · PG ganados · PE empatados · PP perdidos · GF goles a favor · GC goles en contra · DG diferencia</p>
+  </section>
+
+  <section>
+    <h2>Goleadores</h2>
+    <table class="goleadores">
+      <thead>
+      <tr><th class="num">#</th><th>Jugador</th><th class="num">Goles</th></tr>
+      </thead>
+      <tbody>
+      @for (g of estadisticas.goleadores(); track g.jugadorId) {
+      <tr [class.pichichi]="g.posicion === 1">
+        <td class="num"><span class="pos">{{ g.posicion }}</span></td>
+        <td>
+          <div class="jugador">
+            <span class="camiseta">{{ g.numero }}</span>
+            <span><strong>{{ g.nombre }}</strong><small>{{ g.equipo }}</small></span>
+          </div>
+        </td>
+        <td class="num goles">{{ g.goles }}</td>
+      </tr>
+      } @empty {
+      <tr><td colspan="3" class="vacio">Todavía no hay goles.</td></tr>
+      }
+      </tbody>
+    </table>
+  </section>
+</div>
