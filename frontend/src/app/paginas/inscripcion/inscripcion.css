@@ -1,0 +1,3 @@
+form { display: flex; flex-direction: column; gap: 0.4rem; max-width: 24rem; margin-bottom: 1.5rem; }
+.aviso { color: #1b5e20; }
+.error { color: #b71c1c; }
