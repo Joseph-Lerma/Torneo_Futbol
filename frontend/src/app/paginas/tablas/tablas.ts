@@ -1,12 +1,22 @@
-import { Component, inject } from '@angular/core';
-import { Torneo } from '../../core/servicios/torneo';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Estadisticas } from '../../core/servicios/estadisticas';
 
+/** Cada cuánto se vuelve a pedir la tabla: con la meta de 5 s del RF-07, el cambio se ve sin recargar. */
+export const REFRESCO_MS = 3000;
+
+/** HU-15: tabla de posiciones y goleadores, actualizadas solas. */
 @Component({
-  imports: [],
   selector: 'app-tablas',
   styleUrl: './tablas.css',
   templateUrl: './tablas.html',
 })
-export class Tablas {
-  torneo = inject(Torneo);
+export class Tablas implements OnInit {
+  protected readonly estadisticas = inject(Estadisticas);
+  private readonly destroyRef = inject(DestroyRef);
+
+  ngOnInit(): void {
+    this.estadisticas.refrescar();
+    const reloj = setInterval(() => this.estadisticas.refrescar(), REFRESCO_MS);
+    this.destroyRef.onDestroy(() => clearInterval(reloj));
+  }
 }

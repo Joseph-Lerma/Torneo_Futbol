@@ -1,2 +1,31 @@
-<p>tablas works!</p>
-<p>Equipos inscritos: {{ torneo.totalEquipos() }}</p>
+<h2>Tabla de posiciones</h2>
+<table class="posiciones">
+  <thead>
+  <tr><th>#</th><th>Equipo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr>
+  </thead>
+  <tbody>
+  @for (f of estadisticas.posiciones(); track f.equipoId) {
+  <tr>
+    <td>{{ f.posicion }}</td><td>{{ f.equipo }}</td><td>{{ f.jugados }}</td><td>{{ f.ganados }}</td>
+    <td>{{ f.empatados }}</td><td>{{ f.perdidos }}</td><td>{{ f.golesAFavor }}</td>
+    <td>{{ f.golesEnContra }}</td><td>{{ f.diferenciaGoles }}</td><td class="puntos">{{ f.puntos }}</td>
+  </tr>
+  } @empty {
+  <tr><td colspan="10">Todavía no hay partidos jugados.</td></tr>
+  }
+  </tbody>
+</table>
+
+<h2>Goleadores</h2>
+<table class="goleadores">
+  <thead>
+  <tr><th>#</th><th>Jugador</th><th>Número</th><th>Equipo</th><th>Goles</th></tr>
+  </thead>
+  <tbody>
+  @for (g of estadisticas.goleadores(); track g.jugadorId) {
+  <tr><td>{{ g.posicion }}</td><td>{{ g.nombre }}</td><td>{{ g.numero }}</td><td>{{ g.equipo }}</td><td>{{ g.goles }}</td></tr>
+  } @empty {
+  <tr><td colspan="5">Todavía no hay goles.</td></tr>
+  }
+  </tbody>
+</table>
