@@ -7,6 +7,8 @@ import { Auth } from './core/servicios/auth';
 const auth = {
   autenticado: signal(false),
   usuario: signal<string | null>(null),
+  esOrganizador: signal(false),
+  esDelegado: signal(false),
   login: vi.fn(),
   logout: vi.fn(),
 };
@@ -15,6 +17,8 @@ describe('App', () => {
   beforeEach(async () => {
     auth.autenticado.set(false);
     auth.usuario.set(null);
+    auth.esOrganizador.set(false);
+    auth.esDelegado.set(false);
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter([]), { provide: Auth, useValue: auth }],
@@ -53,5 +57,14 @@ describe('App', () => {
     const sesion = (fixture.nativeElement as HTMLElement).querySelector('.sesion')?.textContent;
     expect(sesion).toContain('organizador');
     expect(sesion).toContain('Salir');
+  });
+
+  it('el enlace de administración solo aparece para organizador o delegado', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('a.admin')).toBeNull();
+    auth.esDelegado.set(true);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('a.admin')).not.toBeNull();
   });
 });
