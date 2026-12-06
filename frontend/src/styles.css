@@ -1,1 +1,176 @@
-/* You can add global styles to this file, and also import other style files */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/barlow-condensed/500.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+/* Estilo general del torneo: colores de cancha, números tipo marcador y componentes base. */
+:root {
+  --cesped-900: #0b3d24;
+  --cesped-800: #0e4a2c;
+  --cesped-700: #11613a;
+  --cesped-500: #1f8a50;
+  --cesped-100: #e7f3ea;
+  --cal: #f4f6f3;
+  --linea: #dde4de;
+  --tinta: #18221c;
+  --tinta-suave: #5b6a60;
+  --oro: #f2b705;
+  --rojo: #c62828;
+  --rojo-100: #fdecea;
+  --blanco: #ffffff;
+  --radio: 14px;
+  --sombra: 0 1px 2px rgba(11, 61, 36, 0.06), 0 6px 20px rgba(11, 61, 36, 0.08);
+  --fuente: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fuente-marcador: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--fuente);
+  font-size: 15px;
+  color: var(--tinta);
+  background: var(--cal);
+  -webkit-font-smoothing: antialiased;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  font-family: var(--fuente-marcador);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--cesped-900);
+}
+
+h2::before {
+  content: '';
+  width: 6px;
+  height: 1.15em;
+  border-radius: 3px;
+  background: var(--oro);
+}
+
+h3 {
+  margin: 0 0 0.75rem;
+  font-family: var(--fuente-marcador);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--cesped-800);
+}
+
+/* Tablas */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--blanco);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  padding: 0.75rem 0.8rem;
+  background: var(--cesped-900);
+  color: var(--blanco);
+  font-family: var(--fuente-marcador);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+tbody td {
+  padding: 0.7rem 0.8rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:nth-child(even) { background: #fafcfa; }
+tbody tr:hover { background: var(--cesped-100); }
+
+/* Formularios */
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--tinta-suave);
+  text-transform: uppercase;
+}
+
+input, select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  font: 500 0.95rem var(--fuente);
+  color: var(--tinta);
+  text-transform: none;
+  background: var(--blanco);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--cesped-500);
+  box-shadow: 0 0 0 3px rgba(31, 138, 80, 0.18);
+}
+
+input[type='file'] { padding: 0.45rem; font-size: 0.85rem; }
+
+button {
+  padding: 0.6rem 1.15rem;
+  font: 600 0.92rem var(--fuente);
+  color: var(--blanco);
+  background: var(--cesped-700);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s;
+}
+
+button:hover { background: var(--cesped-900); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Mensajes */
+.aviso, .error {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  border-left: 4px solid;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.aviso { color: var(--cesped-800); background: var(--cesped-100); border-color: var(--cesped-500); }
+.error { color: var(--rojo); background: var(--rojo-100); border-color: var(--rojo); }
+
+/* Tarjeta reutilizable */
+.tarjeta {
+  padding: 1.25rem;
+  background: var(--blanco);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+@media (max-width: 640px) {
+  body { font-size: 14px; }
+  h2 { font-size: 1.45rem; }
+}
