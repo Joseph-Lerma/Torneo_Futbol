@@ -8,8 +8,11 @@ public record FilaTablaResponse(int posicion, Long equipoId, String equipo, int 
                                 int puntos) {
 
     public static FilaTablaResponse de(int posicion, PosicionEquipo p) {
-        FilaTabla f = p.aFila();
-        return new FilaTablaResponse(posicion, p.getEquipoId(), f.equipo(), f.jugados(), f.ganados(), f.empatados(),
+        return de(posicion, p.getEquipoId(), p.aFila());
+    }
+
+    public static FilaTablaResponse de(int posicion, Long equipoId, FilaTabla f) {
+        return new FilaTablaResponse(posicion, equipoId, f.equipo(), f.jugados(), f.ganados(), f.empatados(),
                 f.perdidos(), f.golesAFavor(), f.golesEnContra(), f.diferenciaDeGoles(), f.puntos());
     }
 }
