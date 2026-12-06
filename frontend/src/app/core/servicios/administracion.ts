@@ -1,8 +1,8 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { EquipoResumen } from './partidos';
+import { EquipoResumen, Pagina, Partido } from './partidos';
 
 export interface Jugador {
   id: number;
@@ -37,6 +37,24 @@ export class Administracion {
 
   plantilla(equipoId: number): Observable<Jugador[]> {
     return this.http.get<Jugador[]>(`${this.api}/equipos/${equipoId}/jugadores`);
+  }
+
+  generarCalendario(): Observable<{ jornadas: number; partidos: number }> {
+    return this.http.post<{ jornadas: number; partidos: number }>(`${this.api}/calendario/generar`, {});
+  }
+
+  partidosSinResultado(): Observable<Partido[]> {
+    return this.http
+      .get<Pagina<Partido>>(`${this.api}/partidos`, { params: { estado: 'PROGRAMADO', size: 1000 } })
+      .pipe(map((p) => p.content));
+  }
+
+  programar(partidoId: number, fechaHora: string, escenario: string): Observable<Partido> {
+    return this.http.put<Partido>(`${this.api}/partidos/${partidoId}/programacion`, { fechaHora, escenario });
+  }
+
+  registrarResultado(partidoId: number, golesLocal: number, golesVisitante: number, anotadores: number[]): Observable<Partido> {
+    return this.http.post<Partido>(`${this.api}/partidos/${partidoId}/resultado`, { golesLocal, golesVisitante, anotadores });
   }
 
   private formulario(archivo: File): FormData {

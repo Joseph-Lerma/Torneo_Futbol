@@ -1,0 +1,41 @@
+<h2>Partidos</h2>
+
+@if (aviso()) { <p class="aviso">{{ aviso() }}</p> }
+@if (error()) { <p class="error">{{ error() }}</p> }
+
+<button type="button" class="generar" (click)="generar()">Generar calendario</button>
+
+<label>Partido sin resultado
+  <select #elegido (change)="elegir(elegido.value)">
+    <option value="">Elegir…</option>
+    @for (p of pendientes(); track p.id) {
+      <option [value]="p.id">J{{ p.jornada }} · {{ p.local }} vs {{ p.visitante }}</option>
+    }
+  </select>
+</label>
+
+@if (partido(); as p) {
+  <form class="programar" (submit)="programar($event, fecha.value, escenario.value)">
+    <h3>Programar</h3>
+    <label>Fecha y hora <input #fecha type="datetime-local" /></label>
+    <label>Escenario <input #escenario [value]="p.escenario ?? ''" /></label>
+    <button type="submit">Guardar programación</button>
+  </form>
+
+  <form class="resultado" (submit)="registrar($event)">
+    <h3>Resultado</h3>
+    <label>{{ p.local }} <input name="golesLocal" type="number" min="0" value="0" /></label>
+    <label>{{ p.visitante }} <input name="golesVisitante" type="number" min="0" value="0" /></label>
+    <p>Goles de cada jugador:</p>
+    <div class="plantillas">
+      @for (lado of [local(), visitante()]; track $index) {
+        <ul>
+          @for (j of lado; track j.id) {
+            <li><label>{{ j.numero }} {{ j.nombre }} <input [name]="'gol-' + j.id" type="number" min="0" value="0" /></label></li>
+          }
+        </ul>
+      }
+    </div>
+    <button type="submit">Registrar resultado</button>
+  </form>
+}

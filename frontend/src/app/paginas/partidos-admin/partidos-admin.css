@@ -1,0 +1,5 @@
+form { display: flex; flex-direction: column; gap: 0.4rem; max-width: 30rem; margin: 1rem 0; }
+.plantillas { display: flex; gap: 2rem; }
+.plantillas ul { list-style: none; padding: 0; }
+.aviso { color: #1b5e20; }
+.error { color: #b71c1c; }
