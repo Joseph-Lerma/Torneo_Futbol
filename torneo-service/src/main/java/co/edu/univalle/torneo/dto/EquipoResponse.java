@@ -1,3 +1,5 @@
 package co.edu.univalle.torneo.dto;
 
-public record EquipoResponse(Long id, String nombre, String delegado, boolean tieneEscudo) {}
+/** posicion y puntos vienen de estadisticas-service (T-07); son null si no hay datos o no respondió. */
+public record EquipoResponse(Long id, String nombre, String delegado, boolean tieneEscudo,
+                             Integer posicion, Integer puntos) {}

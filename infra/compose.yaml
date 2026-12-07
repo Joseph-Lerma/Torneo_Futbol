@@ -85,6 +85,7 @@ services:
       RABBITMQ_HOST: rabbitmq
       KEYCLOAK_JWK_URI: http://keycloak:8080/realms/torneo/protocol/openid-connect/certs
       KEYCLOAK_ISSUER: http://localhost:8080/realms/torneo
+      ESTADISTICAS_URL: http://estadisticas-service:8082
 
       MINIO_ENDPOINT: http://minio:9000
       MINIO_ACCESS_KEY: minio
