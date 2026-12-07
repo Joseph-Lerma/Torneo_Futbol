@@ -1,8 +1,8 @@
 <h2>Calendario</h2>
 
-<div class="filtros">
+<div class="filtros tarjeta">
   <label>Jornada
-    <input type="number" min="1" #j (change)="jornada(j.value)" />
+    <input type="number" min="1" placeholder="Todas" #j (change)="jornada(j.value)" />
   </label>
   <label>Equipo
     <select #e (change)="equipo(e.value)">
@@ -24,29 +24,29 @@
 @if (partidos.resultado(); as pagina) {
 <table>
   <thead>
-  <tr><th>Jornada</th><th>Local</th><th>Resultado</th><th>Visitante</th><th>Fecha</th><th>Escenario</th></tr>
+  <tr><th>Jornada</th><th class="der">Local</th><th class="centro">Resultado</th><th>Visitante</th><th>Fecha</th><th>Escenario</th></tr>
   </thead>
   <tbody>
   @for (p of pagina.content; track p.id) {
-  <tr>
-    <td>{{ p.jornada }}</td>
-    <td>{{ p.local }}</td>
+  <tr [class.jugado]="p.estado === 'FINALIZADO'">
+    <td><span class="jornada">J{{ p.jornada }}</span></td>
+    <td class="der equipo">{{ p.local }}</td>
     <td class="marcador">
-      @if (p.estado === 'FINALIZADO') { {{ p.golesLocal }} - {{ p.golesVisitante }} } @else { vs }
+      @if (p.estado === 'FINALIZADO') { <span class="tablero">{{ p.golesLocal }} - {{ p.golesVisitante }}</span> } @else { <span class="vs">vs</span> }
     </td>
-    <td>{{ p.visitante }}</td>
-    <td>{{ p.fechaHora ? (p.fechaHora | date: 'dd/MM HH:mm') : 'Por programar' }}</td>
-    <td>{{ p.escenario ?? '' }}</td>
+    <td class="equipo">{{ p.visitante }}</td>
+    <td [class.pendiente]="!p.fechaHora">{{ p.fechaHora ? (p.fechaHora | date: 'dd/MM HH:mm') : 'Por programar' }}</td>
+    <td class="escenario">{{ p.escenario ?? '' }}</td>
   </tr>
   } @empty {
-  <tr><td colspan="6">No hay partidos con esos filtros.</td></tr>
+  <tr><td colspan="6" class="vacio">No hay partidos con esos filtros.</td></tr>
   }
   </tbody>
 </table>
 
 <div class="paginas">
-  <button type="button" [disabled]="pagina.number === 0" (click)="partidos.irA(pagina.number - 1)">Anterior</button>
-  Página {{ pagina.number + 1 }} de {{ pagina.totalPages || 1 }} · {{ pagina.totalElements }} partidos
-  <button type="button" [disabled]="pagina.number + 1 >= pagina.totalPages" (click)="partidos.irA(pagina.number + 1)">Siguiente</button>
+  <button type="button" [disabled]="pagina.number === 0" (click)="partidos.irA(pagina.number - 1)">‹ Anterior</button>
+  <span>Página <strong>{{ pagina.number + 1 }}</strong> de {{ pagina.totalPages || 1 }} · {{ pagina.totalElements }} partidos</span>
+  <button type="button" [disabled]="pagina.number + 1 >= pagina.totalPages" (click)="partidos.irA(pagina.number + 1)">Siguiente ›</button>
 </div>
 }

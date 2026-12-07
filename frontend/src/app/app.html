@@ -1,19 +1,44 @@
-<nav>
-  <a routerLink="/tablas">Tablas</a> |
-  <a routerLink="/calendario">Calendario</a>
-  @if (auth.esOrganizador() || auth.esDelegado()) {
-    | <a class="admin" routerLink="/admin/inscripcion">Inscripción</a>
-  }
-  @if (auth.esOrganizador()) {
-    | <a routerLink="/admin/partidos">Partidos</a>
-  }
-  <span class="sesion">
-    @if (auth.autenticado()) {
-      {{ auth.usuario() }}
-      <button type="button" (click)="auth.logout()">Salir</button>
-    } @else {
-      <button type="button" (click)="auth.login()">Iniciar sesión</button>
-    }
-  </span>
-</nav>
-<router-outlet />
+<header class="barra">
+  <nav>
+    <a class="marca" routerLink="/tablas">
+      <svg class="balon" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="#fff" stroke="#0b3d24" stroke-width="2" />
+        <path d="M16 10.5l5.2 3.8-2 6.1h-6.4l-2-6.1z" fill="#0b3d24" />
+        <path d="M16 10.5V4.5M21.2 14.3l5.8-1.9M19.2 20.4l3.6 4.9M12.8 20.4l-3.6 4.9M10.8 14.3L5 12.4" stroke="#0b3d24" stroke-width="1.6" />
+      </svg>
+      <span>Torneo <strong>Aficionado</strong></span>
+    </a>
+
+    <div class="enlaces">
+      <a routerLink="/tablas" routerLinkActive="activo">Tablas</a>
+      <a routerLink="/calendario" routerLinkActive="activo">Calendario</a>
+      @if (auth.esOrganizador() || auth.esDelegado()) {
+        <a class="admin" routerLink="/admin/inscripcion" routerLinkActive="activo">Inscripción</a>
+      }
+      @if (auth.esOrganizador()) {
+        <a routerLink="/admin/partidos" routerLinkActive="activo">Partidos</a>
+      }
+    </div>
+
+    <span class="sesion">
+      @if (auth.autenticado()) {
+        <span class="usuario">
+          <span class="avatar">{{ (auth.usuario() ?? '?').charAt(0) }}</span>
+          <span class="datos">
+            {{ auth.usuario() }}
+            <small>{{ auth.esOrganizador() ? 'Organizador' : auth.esDelegado() ? 'Delegado' : '' }}</small>
+          </span>
+        </span>
+        <button type="button" class="salir" (click)="auth.logout()">Salir</button>
+      } @else {
+        <button type="button" class="entrar" (click)="auth.login()">Iniciar sesión</button>
+      }
+    </span>
+  </nav>
+</header>
+
+<main class="contenido">
+  <router-outlet />
+</main>
+
+<footer class="pie">Torneo de Fútbol Aficionado · Temporada 2026</footer>

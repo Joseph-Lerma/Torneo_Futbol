@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, WritableSignal, computed, inject, signal } from '@angular/core';
 import { Observable, map, of, switchMap } from 'rxjs';
 import { Administracion, mensajeDeError } from '../../core/servicios/administracion';
 import { Auth } from '../../core/servicios/auth';
@@ -26,8 +26,25 @@ export class Inscripcion implements OnInit {
   protected readonly aviso = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
 
+  /** Pestaña visible y vista previa de las imágenes elegidas; solo estado de la pantalla. */
+  protected readonly pestana = signal<'equipos' | 'jugadores'>('jugadores');
+  protected readonly vistaEscudo = signal<string | null>(null);
+  protected readonly vistaFoto = signal<string | null>(null);
+
   ngOnInit(): void {
     this.partidos.cargarEquipos();
+    if (this.auth.esOrganizador()) {
+      this.pestana.set('equipos');
+    }
+  }
+
+  protected previsualizar(input: HTMLInputElement, vista: WritableSignal<string | null>): void {
+    const archivo = input.files?.[0];
+    const anterior = vista();
+    if (anterior) {
+      URL.revokeObjectURL(anterior);
+    }
+    vista.set(archivo ? URL.createObjectURL(archivo) : null);
   }
 
   protected inscribirEquipo(evento: Event, nombre: string, delegado: string, escudo?: File): void {
@@ -38,6 +55,7 @@ export class Inscripcion implements OnInit {
       .subscribe({
         next: (e) => {
           this.avisar(`Equipo ${e.nombre} inscrito.`);
+          this.limpiar(evento, this.vistaEscudo);
           this.partidos.cargarEquipos();
         },
         error: (err: HttpErrorResponse) => this.fallar(err),
@@ -52,7 +70,10 @@ export class Inscripcion implements OnInit {
       .inscribirJugador(equipoId, nombre, documento, Number(numero))
       .pipe(switchMap((j) => this.conArchivo(j, foto, (id, a) => this.admin.subirFoto(id, a))))
       .subscribe({
-        next: (j) => this.avisar(`Jugador ${j.nombre} (${j.numero}) inscrito.`),
+        next: (j) => {
+          this.avisar(`Jugador ${j.nombre} (${j.numero}) inscrito.`);
+          this.limpiar(evento, this.vistaFoto);
+        },
         error: (err: HttpErrorResponse) => this.fallar(err),
       });
   }
@@ -64,6 +85,11 @@ export class Inscripcion implements OnInit {
     subir: (id: number, archivo: File) => Observable<unknown>,
   ): Observable<T> {
     return archivo ? subir(creado.id, archivo).pipe(map(() => creado)) : of(creado);
+  }
+
+  private limpiar(evento: Event, vista: WritableSignal<string | null>): void {
+    (evento.target as HTMLFormElement).reset();
+    vista.set(null);
   }
 
   private avisar(texto: string): void {
