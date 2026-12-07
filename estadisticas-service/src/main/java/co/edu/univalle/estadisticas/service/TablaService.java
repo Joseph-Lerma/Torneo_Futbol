@@ -4,15 +4,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import co.edu.univalle.estadisticas.dominio.CalculadoraTabla;
 import co.edu.univalle.estadisticas.dominio.FilaTabla;
 import co.edu.univalle.estadisticas.dto.FilaTablaResponse;
 import co.edu.univalle.estadisticas.dto.GoleadorResponse;
 import co.edu.univalle.estadisticas.evento.PartidoFinalizado;
+import co.edu.univalle.estadisticas.exception.RecursoNoEncontradoException;
 import co.edu.univalle.estadisticas.model.Goleador;
 import co.edu.univalle.estadisticas.model.PosicionEquipo;
 import co.edu.univalle.estadisticas.repository.GoleadorRepository;
@@ -85,4 +84,14 @@ public class TablaService {
         List<Goleador> lista = goleadores.findAllByOrderByGolesDescNombreAsc();
         return IntStream.range(0, lista.size()).mapToObj(i -> GoleadorResponse.de(i + 1, lista.get(i))).toList();
     }
+
+    /** La fila de un equipo con su posición (T-07: la pide torneo-service por HTTP). */
+    @Transactional(readOnly = true)
+    public FilaTablaResponse fila(Long equipoId) {
+        return tabla().stream()
+                .filter(f -> f.equipoId().equals(equipoId))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNoEncontradoException("El equipo " + equipoId + " no tiene partidos jugados"));
+    }
 }
+

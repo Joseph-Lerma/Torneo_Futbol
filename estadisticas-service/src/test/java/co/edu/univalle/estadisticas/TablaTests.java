@@ -62,6 +62,17 @@ class TablaTests {
                 .andExpect(jsonPath("$[?(@.equipo == 'Jornada C')].diferenciaGoles").value(contains(2)));
     }
 
+    @Test
+    void laFilaDeUnEquipoTraeSuPosicion() throws Exception {
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto)
+                .defaultResponseCharacterEncoding(StandardCharsets.UTF_8).build();
+        mvc.perform(get("/api/tabla/{id}", 7003L))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.equipo").value("Jornada C"))
+                .andExpect(jsonPath("$.puntos").value(3));
+        mvc.perform(get("/api/tabla/{id}", 7999L)).andExpect(status().isNotFound());
+    }
+
     private FilaTabla fila(Long equipoId) {
         return posiciones.findById(equipoId).orElseThrow().aFila();
     }
