@@ -3,6 +3,8 @@ package co.edu.univalle.torneo.service;
 
 import java.util.List;
 
+import co.edu.univalle.torneo.config.EstadisticasCliente;
+import co.edu.univalle.torneo.config.EstadisticasCliente.PosicionEnTabla;
 import co.edu.univalle.torneo.dominio.ReglasHabilitacion;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,12 +27,15 @@ public class EquipoService {
 
     private final EquipoRepository equipos;
     private final AlmacenamientoService almacenamiento;
+    private final EstadisticasCliente estadisticas;
 
     public EquipoService(
             EquipoRepository equipos,
-            AlmacenamientoService almacenamiento) {
+            AlmacenamientoService almacenamiento,
+            EstadisticasCliente estadisticas) {
         this.equipos = equipos;
         this.almacenamiento = almacenamiento;
+        this.estadisticas = estadisticas;
     }
 
     @Transactional
@@ -55,7 +60,7 @@ public class EquipoService {
 
     @Transactional(readOnly = true)
     public EquipoResponse obtener(Long id) {
-        return aResponse(buscar(id));
+        return aResponse(buscar(id), estadisticas.posicion(id).orElse(null));
     }
 
     public Equipo buscar(Long id) {
@@ -68,11 +73,17 @@ public class EquipoService {
     }
 
     EquipoResponse aResponse(Equipo e) {
+        return aResponse(e, null);
+    }
+
+    private EquipoResponse aResponse(Equipo e, PosicionEnTabla tabla) {
         return new EquipoResponse(
                 e.getId(),
                 e.getNombre(),
                 e.getDelegado(),
-                e.getEscudoClave() != null
+                e.getEscudoClave() != null,
+                tabla == null ? null : tabla.posicion(),
+                tabla == null ? null : tabla.puntos()
         );
     }
 
@@ -101,5 +112,4 @@ public class EquipoService {
                 .toList();
     }
 }
-
 
