@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FilaTabla.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">estadisticas-service</a> &gt; <a href="index.source.html" class="el_package">co.edu.univalle.estadisticas.dominio</a> &gt; <span class="el_source">FilaTabla.java</span></div><h1>FilaTabla.java</h1><pre class="source lang-java linenums"><span class="fc" id="L1">package co.edu.univalle.estadisticas.dominio;</span>
+
+public record FilaTabla(String equipo, int jugados, int ganados, int empatados, int perdidos,
+                        int golesAFavor, int golesEnContra) {
+
+    public static final int PUNTOS_VICTORIA = 3;
+    public static final int PUNTOS_EMPATE = 1;
+
+    public static FilaTabla vacia(String equipo) {
+<span class="fc" id="L10">        return new FilaTabla(equipo, 0, 0, 0, 0, 0, 0);</span>
+    }
+
+    public int diferenciaDeGoles() {
+<span class="fc" id="L14">        return golesAFavor - golesEnContra;</span>
+    }
+
+    public int puntos() {
+<span class="fc" id="L18">        return ganados * PUNTOS_VICTORIA + empatados * PUNTOS_EMPATE;</span>
+    }
+
+    /** Deshace un partido ya sumado (corrección de resultado, HU-17), con las mismas reglas de sumarPartido. */
+    public FilaTabla quitarPartido(int golesHechos, int golesRecibidos) {
+<span class="fc" id="L23">        FilaTabla partido = vacia(equipo).sumarPartido(golesHechos, golesRecibidos);</span>
+<span class="fc" id="L24">        return new FilaTabla(equipo,</span>
+<span class="fc" id="L25">                jugados - partido.jugados,</span>
+<span class="fc" id="L26">                ganados - partido.ganados,</span>
+<span class="fc" id="L27">                empatados - partido.empatados,</span>
+<span class="fc" id="L28">                perdidos - partido.perdidos,</span>
+<span class="fc" id="L29">                golesAFavor - partido.golesAFavor,</span>
+<span class="fc" id="L30">                golesEnContra - partido.golesEnContra);</span>
+    }
+
+    public FilaTabla sumarPartido(int golesHechos, int golesRecibidos) {
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        boolean gano = golesHechos &gt; golesRecibidos;</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        boolean empato = golesHechos == golesRecibidos;</span>
+<span class="fc" id="L36">        return new FilaTabla(</span>
+<span class="fc" id="L37">                equipo,</span>
+<span class="fc" id="L38">                jugados + 1,</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">                ganados + (gano ? 1 : 0),</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">                empatados + (empato ? 1 : 0),</span>
+<span class="fc bfc" id="L41" title="All 4 branches covered.">                perdidos + (!gano &amp;&amp; !empato ? 1 : 0),</span>
+<span class="fc" id="L42">                golesAFavor + golesHechos,</span>
+<span class="fc" id="L43">                golesEnContra + golesRecibidos);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

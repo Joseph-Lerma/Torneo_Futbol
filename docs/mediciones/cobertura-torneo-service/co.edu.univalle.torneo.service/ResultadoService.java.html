@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ResultadoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">torneo-service</a> &gt; <a href="index.source.html" class="el_package">co.edu.univalle.torneo.service</a> &gt; <span class="el_source">ResultadoService.java</span></div><h1>ResultadoService.java</h1><pre class="source lang-java linenums">package co.edu.univalle.torneo.service;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import co.edu.univalle.torneo.dominio.ValidadorResultado;
+import co.edu.univalle.torneo.dto.PartidoResponse;
+import co.edu.univalle.torneo.dto.ResultadoRequest;
+import co.edu.univalle.torneo.evento.PartidoFinalizado;
+import co.edu.univalle.torneo.exception.RecursoNoEncontradoException;
+import co.edu.univalle.torneo.exception.ReglaDeNegocioException;
+import co.edu.univalle.torneo.model.EstadoPartido;
+import co.edu.univalle.torneo.model.Gol;
+import co.edu.univalle.torneo.model.Jugador;
+import co.edu.univalle.torneo.model.Partido;
+import co.edu.univalle.torneo.repository.GolRepository;
+import co.edu.univalle.torneo.repository.JugadorRepository;
+import co.edu.univalle.torneo.repository.PartidoRepository;
+
+@Service
+public class ResultadoService {
+
+    private final PartidoRepository partidos;
+    private final JugadorRepository jugadores;
+    private final GolRepository goles;
+    private final ApplicationEventPublisher eventos;
+
+    public ResultadoService(PartidoRepository partidos, JugadorRepository jugadores, GolRepository goles,
+<span class="fc" id="L36">                            ApplicationEventPublisher eventos) {</span>
+<span class="fc" id="L37">        this.partidos = partidos;</span>
+<span class="fc" id="L38">        this.jugadores = jugadores;</span>
+<span class="fc" id="L39">        this.goles = goles;</span>
+<span class="fc" id="L40">        this.eventos = eventos;</span>
+<span class="fc" id="L41">    }</span>
+
+    /** RF-06: guarda marcador y anotadores y deja el partido FINALIZADO, todo en una transacción. */
+    @Transactional
+    public PartidoResponse registrar(Long partidoId, ResultadoRequest req) {
+<span class="fc" id="L46">        Partido p = buscar(partidoId);</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        if (p.getEstado() == EstadoPartido.FINALIZADO) {</span>
+<span class="nc" id="L48">            throw new ReglaDeNegocioException(&quot;El partido ya tiene resultado&quot;);</span>
+        }
+<span class="fc" id="L50">        return aplicar(p, req);</span>
+    }
+
+    /**
+     * RF-11: reemplaza el resultado de un partido finalizado. Sube la versión, así estadisticas-service
+     * deshace el resultado anterior y aplica este, sin sumar el partido dos veces.
+     */
+    @Transactional
+    public PartidoResponse corregir(Long partidoId, ResultadoRequest req) {
+<span class="fc" id="L59">        Partido p = buscar(partidoId);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (p.getEstado() != EstadoPartido.FINALIZADO) {</span>
+<span class="fc" id="L61">            throw new ReglaDeNegocioException(&quot;El partido no tiene resultado para corregir&quot;);</span>
+        }
+<span class="fc" id="L63">        goles.deleteByPartido(p);</span>
+<span class="fc" id="L64">        return aplicar(p, req);</span>
+    }
+
+    private PartidoResponse aplicar(Partido p, ResultadoRequest req) {
+<span class="fc" id="L68">        List&lt;Jugador&gt; anotadores = cargarAnotadores(req.anotadores());</span>
+<span class="fc" id="L69">        validar(p, req, anotadores);</span>
+<span class="fc" id="L70">        guardar(p, req, anotadores);</span>
+<span class="fc" id="L71">        return PartidoResponse.de(p);</span>
+    }
+
+    private Partido buscar(Long partidoId) {
+<span class="fc" id="L75">        return partidos.findById(partidoId)</span>
+<span class="pc" id="L76">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(&quot;Partido &quot; + partidoId + &quot; no existe&quot;));</span>
+    }
+
+    /** Un Jugador por cada gol, en el mismo orden de la petición. */
+    private List&lt;Jugador&gt; cargarAnotadores(List&lt;Long&gt; ids) {
+<span class="fc" id="L81">        Map&lt;Long, Jugador&gt; porId = jugadores.findAllById(ids).stream()</span>
+<span class="fc" id="L82">                .collect(Collectors.toMap(Jugador::getId, Function.identity()));</span>
+<span class="fc" id="L83">        return ids.stream().map(id -&gt; {</span>
+<span class="fc" id="L84">            Jugador j = porId.get(id);</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            if (j == null) throw new RecursoNoEncontradoException(&quot;Jugador &quot; + id + &quot; no existe&quot;);</span>
+<span class="fc" id="L86">            return j;</span>
+<span class="fc" id="L87">        }).toList();</span>
+    }
+
+    private void validar(Partido p, ResultadoRequest req, List&lt;Jugador&gt; anotadores) {
+<span class="fc" id="L91">        ValidadorResultado.validar(p.getLocal().getId(), req.golesLocal(),</span>
+<span class="fc" id="L92">                p.getVisitante().getId(), req.golesVisitante(),</span>
+<span class="fc" id="L93">                anotadores.stream().map(j -&gt; j.getEquipo().getId()).toList());</span>
+<span class="fc" id="L94">    }</span>
+
+    private void guardar(Partido p, ResultadoRequest req, List&lt;Jugador&gt; anotadores) {
+<span class="fc" id="L97">        anotadores.forEach(j -&gt; goles.save(new Gol(p, j)));</span>
+<span class="fc" id="L98">        p.setGolesLocal(req.golesLocal());</span>
+<span class="fc" id="L99">        p.setGolesVisitante(req.golesVisitante());</span>
+<span class="fc" id="L100">        p.setEstado(EstadoPartido.FINALIZADO);</span>
+<span class="fc" id="L101">        p.setVersion(p.getVersion() + 1);</span>
+<span class="fc" id="L102">        eventos.publishEvent(evento(p, anotadores));   // se envía a RabbitMQ después del commit</span>
+<span class="fc" id="L103">    }</span>
+
+    private PartidoFinalizado evento(Partido p, List&lt;Jugador&gt; anotadores) {
+<span class="fc" id="L106">        List&lt;PartidoFinalizado.Gol&gt; lista = anotadores.stream()</span>
+<span class="fc" id="L107">                .map(j -&gt; new PartidoFinalizado.Gol(j.getId(), j.getNombre(), j.getNumero(), j.getEquipo().getId()))</span>
+<span class="fc" id="L108">                .toList();</span>
+<span class="fc" id="L109">        return new PartidoFinalizado(p.getId(), p.getVersion(),</span>
+<span class="fc" id="L110">                p.getLocal().getId(), p.getLocal().getNombre(),</span>
+<span class="fc" id="L111">                p.getVisitante().getId(), p.getVisitante().getNombre(),</span>
+<span class="fc" id="L112">                p.getGolesLocal(), p.getGolesVisitante(), lista, Instant.now());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

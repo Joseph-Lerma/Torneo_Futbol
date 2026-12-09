@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GeneradorCalendario.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">torneo-service</a> &gt; <a href="index.source.html" class="el_package">co.edu.univalle.torneo.dominio</a> &gt; <span class="el_source">GeneradorCalendario.java</span></div><h1>GeneradorCalendario.java</h1><pre class="source lang-java linenums">package co.edu.univalle.torneo.dominio;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** RF-04: todos contra todos a una vuelta, método del círculo. */
+public final class GeneradorCalendario {
+
+<span class="fc" id="L9">    public record Emparejamiento(int jornada, Long localId, Long visitanteId) {}</span>
+
+    private GeneradorCalendario() {}
+
+    public static List&lt;Emparejamiento&gt; generar(List&lt;Long&gt; equipos) {
+<span class="fc bfc" id="L14" title="All 2 branches covered.">        if (equipos.size() &lt; 2) {</span>
+<span class="fc" id="L15">            throw new IllegalArgumentException(&quot;Se necesitan al menos 2 equipos&quot;);</span>
+        }
+<span class="fc" id="L17">        List&lt;Long&gt; lista = new ArrayList&lt;&gt;(equipos);</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (lista.size() % 2 != 0) {</span>
+<span class="fc" id="L19">            lista.add(null); // descanso</span>
+        }
+<span class="fc" id="L21">        int n = lista.size();</span>
+<span class="fc" id="L22">        List&lt;Emparejamiento&gt; partidos = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        for (int ronda = 0; ronda &lt; n - 1; ronda++) {</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            for (int i = 0; i &lt; n / 2; i++) {</span>
+<span class="fc" id="L26">                Long a = lista.get(i);</span>
+<span class="fc" id="L27">                Long b = lista.get(n - 1 - i);</span>
+<span class="fc bfc" id="L28" title="All 4 branches covered.">                if (a == null || b == null) continue;               // a quien le toca el descanso no juega</span>
+<span class="fc bfc" id="L29" title="All 4 branches covered.">                boolean invertir = ronda % 2 == 1 &amp;&amp; i == 0;        // alterna la localía del equipo fijo</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">                partidos.add(invertir</span>
+<span class="fc" id="L31">                        ? new Emparejamiento(ronda + 1, b, a)</span>
+<span class="fc" id="L32">                        : new Emparejamiento(ronda + 1, a, b));</span>
+            }
+<span class="fc" id="L34">            lista.add(1, lista.remove(n - 1)); // rotan todos menos el primero</span>
+        }
+<span class="fc" id="L36">        return partidos;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

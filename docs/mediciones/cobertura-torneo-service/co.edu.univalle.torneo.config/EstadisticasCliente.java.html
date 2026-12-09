@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EstadisticasCliente.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">torneo-service</a> &gt; <a href="index.source.html" class="el_package">co.edu.univalle.torneo.config</a> &gt; <span class="el_source">EstadisticasCliente.java</span></div><h1>EstadisticasCliente.java</h1><pre class="source lang-java linenums">package co.edu.univalle.torneo.config;
+
+import java.net.http.HttpClient;
+import java.time.Duration;
+import java.util.Optional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
+/** T-07: pide a estadisticas-service, por HTTP, la posición de un equipo. Nunca lee su base de datos. */
+@Component
+public class EstadisticasCliente {
+
+    /** Lo que se usa de la fila de la tabla que devuelve estadisticas-service. */
+<span class="fc" id="L24">    public record PosicionEnTabla(int posicion, int puntos) {}</span>
+
+<span class="fc" id="L26">    private static final Logger log = LoggerFactory.getLogger(EstadisticasCliente.class);</span>
+<span class="fc" id="L27">    static final Duration ESPERA_MAXIMA = Duration.ofSeconds(2);</span>
+
+    private final RestClient http;
+
+<span class="fc" id="L31">    public EstadisticasCliente(@Value(&quot;${estadisticas.url}&quot;) String url) {</span>
+<span class="fc" id="L32">        JdkClientHttpRequestFactory fabrica = new JdkClientHttpRequestFactory(</span>
+<span class="fc" id="L33">                HttpClient.newBuilder().connectTimeout(ESPERA_MAXIMA).build());</span>
+<span class="fc" id="L34">        fabrica.setReadTimeout(ESPERA_MAXIMA);</span>
+<span class="fc" id="L35">        this.http = RestClient.builder()</span>
+<span class="fc" id="L36">                .requestFactory(fabrica)</span>
+<span class="fc" id="L37">                .baseUrl(url)</span>
+<span class="fc" id="L38">                .requestInterceptor((peticion, cuerpo, ejecucion) -&gt; {</span>
+                    // reenvía el mismo token con que llegó la petición original, si trae uno
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">                    if (SecurityContextHolder.getContext().getAuthentication() != null</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">                            &amp;&amp; SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof Jwt jwt) {</span>
+<span class="fc" id="L42">                        peticion.getHeaders().set(HttpHeaders.AUTHORIZATION, &quot;Bearer &quot; + jwt.getTokenValue());</span>
+                    }
+<span class="fc" id="L44">                    return ejecucion.execute(peticion, cuerpo);</span>
+                })
+<span class="fc" id="L46">                .build();</span>
+<span class="fc" id="L47">    }</span>
+
+    /**
+     * Vacío si el equipo todavía no tiene partidos en la tabla, o si estadisticas-service no responde
+     * en 2 s o falla: en ese caso el equipo se devuelve igual y el fallo queda en el log.
+     */
+    public Optional&lt;PosicionEnTabla&gt; posicion(Long equipoId) {
+        try {
+<span class="fc" id="L55">            return pedir(equipoId);</span>
+<span class="fc" id="L56">        } catch (RestClientException | IllegalStateException e) {</span>
+<span class="fc" id="L57">            log.warn(&quot;estadisticas-service no respondió la posición del equipo {}: {}&quot;, equipoId, e.getMessage());</span>
+<span class="fc" id="L58">            return Optional.empty();</span>
+        }
+    }
+
+    private Optional&lt;PosicionEnTabla&gt; pedir(Long equipoId) {
+<span class="fc" id="L63">        return http.get().uri(&quot;/api/tabla/{id}&quot;, equipoId).exchange((peticion, respuesta) -&gt; {</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (respuesta.getStatusCode().value() == 404) {</span>
+<span class="nc" id="L65">                return Optional.&lt;PosicionEnTabla&gt;empty();</span>
+            }
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (respuesta.getStatusCode().isError()) {</span>
+<span class="fc" id="L68">                throw new IllegalStateException(&quot;estadisticas-service respondió &quot; + respuesta.getStatusCode());</span>
+            }
+<span class="fc" id="L70">            return Optional.ofNullable(respuesta.bodyTo(PosicionEnTabla.class));</span>
+        });
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
