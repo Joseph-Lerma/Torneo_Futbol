@@ -3,6 +3,7 @@ package co.edu.univalle.torneo;
 import static co.edu.univalle.torneo.MvcDePrueba.delegadoDe;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -19,11 +20,16 @@ import org.springframework.web.context.WebApplicationContext;
 import co.edu.univalle.torneo.model.Equipo;
 import co.edu.univalle.torneo.repository.EquipoRepository;
 
-/** SCRUM-97: un token válido con el rol equivocado recibe 403 (matriz de autorización del RQ-03). */
+/**
+ * Matriz de autorización del RQ-03: un token válido de delegado recibe 403 en cada operación del organizador.
+ * El «no» de inscribir en otro equipo está en FronteraDelegadoTests y el 401 sin token en SeguridadTests.
+ */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @Transactional
 class SeguridadPorRolTests {
+
+    static final String RESULTADO = "{\"golesLocal\":0,\"golesVisitante\":0,\"anotadores\":[]}";
 
     @Autowired WebApplicationContext contexto;
     @Autowired EquipoRepository equipos;
@@ -46,6 +52,28 @@ class SeguridadPorRolTests {
     @Test
     void elDelegadoNoGeneraElCalendario() throws Exception {
         mvc.perform(post("/api/calendario/generar").with(delegadoDe(1L)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void elDelegadoNoReprogramaPartidos() throws Exception {
+        mvc.perform(put("/api/partidos/{id}/programacion", 1L).with(delegadoDe(1L))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fechaHora\":\"2026-12-12T15:00:00\",\"escenario\":\"Cancha 1\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void elDelegadoNoRegistraResultados() throws Exception {
+        mvc.perform(post("/api/partidos/{id}/resultado", 1L).with(delegadoDe(1L))
+                        .contentType(MediaType.APPLICATION_JSON).content(RESULTADO))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void elDelegadoNoCorrigeResultados() throws Exception {
+        mvc.perform(put("/api/partidos/{id}/resultado", 1L).with(delegadoDe(1L))
+                        .contentType(MediaType.APPLICATION_JSON).content(RESULTADO))
                 .andExpect(status().isForbidden());
     }
 
@@ -73,3 +101,4 @@ class SeguridadPorRolTests {
         return equipos.save(e).getId();
     }
 }
+
