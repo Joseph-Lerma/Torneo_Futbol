@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Equipo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">torneo-service</a> &gt; <a href="index.source.html" class="el_package">co.edu.univalle.torneo.model</a> &gt; <span class="el_source">Equipo.java</span></div><h1>Equipo.java</h1><pre class="source lang-java linenums">package co.edu.univalle.torneo.model;
+
+import jakarta.persistence.*;
+
+@Entity
+<span class="fc" id="L6">public class Equipo {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 60)
+    private String nombre;
+
+    private String delegado;     // usuario de Keycloak del delegado
+    private String escudoClave;  // clave del objeto en MinIO, nunca los bytes
+
+<span class="fc" id="L18">    public Long getId() { return id; }</span>
+<span class="fc" id="L19">    public void setId(Long id) { this.id = id; }</span>
+<span class="fc" id="L20">    public String getNombre() { return nombre; }</span>
+<span class="fc" id="L21">    public void setNombre(String nombre) { this.nombre = nombre; }</span>
+<span class="fc" id="L22">    public String getDelegado() { return delegado; }</span>
+<span class="fc" id="L23">    public void setDelegado(String delegado) { this.delegado = delegado; }</span>
+<span class="fc" id="L24">    public String getEscudoClave() { return escudoClave; }</span>
+<span class="nc" id="L25">    public void setEscudoClave(String escudoClave) { this.escudoClave = escudoClave; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
