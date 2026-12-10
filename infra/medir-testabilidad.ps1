@@ -1,4 +1,4 @@
-# T-04 / SCRUM-31 y SCRUM-32 (RQ-02 Testabilidad): corre las pruebas de los dos servicios y deja la evidencia
+﻿# T-04 / SCRUM-31 y SCRUM-32 (RQ-02 Testabilidad): corre las pruebas de los dos servicios y deja la evidencia
 # en docs/mediciones/: informe de cobertura (JaCoCo), tiempo de la suite y la prueba del criterio invertido.
 # Desde la raíz del repositorio, con Docker Desktop abierto:
 #   powershell -ExecutionPolicy Bypass -File .\infra\medir-testabilidad.ps1
@@ -10,6 +10,8 @@ New-Item -ItemType Directory -Force $salida | Out-Null
 $utf8 = New-Object Text.UTF8Encoding $false
 
 # 1. Suite completa de cada servicio: tiempo, resultado y cobertura de instrucciones de la capa de dominio.
+#    El tiempo de la suite es la suma de lo que tardan las clases de prueba según los informes de Surefire;
+#    el del verify completo incluye además compilar, empaquetar y generar el informe.
 $resumen = @()
 foreach ($servicio in 'torneo-service', 'estadisticas-service') {
     Push-Location (Join-Path $raiz $servicio)
@@ -17,6 +19,9 @@ foreach ($servicio in 'torneo-service', 'estadisticas-service') {
     $log = & $Maven -B verify 2>&1
     $reloj.Stop()
     $estado = if ($LASTEXITCODE -eq 0) { 'BUILD SUCCESS' } else { 'FALLÓ' }
+    $suite = (Get-ChildItem 'target/surefire-reports/TEST-*.xml' |
+        ForEach-Object { [double]([xml](Get-Content $_.FullName -Raw)).testsuite.time } |
+        Measure-Object -Sum).Sum
     $pruebas = ($log | Select-String 'Tests run: \d+, Failures: \d+, Errors: \d+, Skipped: \d+$' | Select-Object -Last 1).Line -replace '^\[\w+\]\s*', ''
     $dominio = Import-Csv 'target/site/jacoco/jacoco.csv' | Where-Object { $_.PACKAGE -like '*.dominio' }
     $cubiertas = ($dominio | Measure-Object INSTRUCTION_COVERED -Sum).Sum
@@ -25,10 +30,10 @@ foreach ($servicio in 'torneo-service', 'estadisticas-service') {
     $destino = Join-Path $salida "cobertura-$servicio"
     if (Test-Path $destino) { Remove-Item -Recurse -Force $destino }
     Copy-Item -Recurse 'target/site/jacoco' $destino
-    $resumen += "$servicio | $pruebas | tiempo total $([math]::Round($reloj.Elapsed.TotalSeconds)) s | cobertura de instrucciones del dominio $porcentaje % | $estado"
+    $resumen += "$servicio | $pruebas | suite de pruebas $([math]::Round($suite)) s (verify completo $([math]::Round($reloj.Elapsed.TotalSeconds)) s) | cobertura de instrucciones del dominio $porcentaje % | $estado"
     Pop-Location
 }
-$resumen = @("Medición RQ-02 del $(Get-Date -Format s) (meta: dominio >= 70 %, suite < 60 s)") + $resumen
+$resumen = @("Medición RQ-02 del $(Get-Date -Format s) (meta: dominio >= 70 %, suite de pruebas < 60 s)") + $resumen
 [IO.File]::WriteAllLines((Join-Path $salida 'testabilidad.txt'), [string[]]$resumen, $utf8)
 $resumen
 
