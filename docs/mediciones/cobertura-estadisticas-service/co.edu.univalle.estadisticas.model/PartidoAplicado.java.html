@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PartidoAplicado.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">estadisticas-service</a> &gt; <a href="index.source.html" class="el_package">co.edu.univalle.estadisticas.model</a> &gt; <span class="el_source">PartidoAplicado.java</span></div><h1>PartidoAplicado.java</h1><pre class="source lang-java linenums">package co.edu.univalle.estadisticas.model;
+
+import java.time.Instant;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
+/** Cada (partido, versión) ya sumado a la tabla. La restricción única frena un duplicado aunque lleguen dos a la vez. */
+@Entity
+@Table(uniqueConstraints = @UniqueConstraint(columnNames = {&quot;partido_id&quot;, &quot;version&quot;}))
+public class PartidoAplicado {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = &quot;partido_id&quot;, nullable = false)
+    private Long partidoId;
+
+    @Column(nullable = false)
+    private int version;
+
+<span class="fc" id="L28">    private Instant aplicadoEn = Instant.now();</span>
+
+    /** El evento tal como llegó (JSON): con él se deshace este resultado si luego se corrige. */
+    @Column(columnDefinition = &quot;text&quot;)
+    private String evento;
+
+<span class="fc" id="L34">    protected PartidoAplicado() {}</span>
+
+<span class="fc" id="L36">    public PartidoAplicado(Long partidoId, int version, String evento) {</span>
+<span class="fc" id="L37">        this.partidoId = partidoId;</span>
+<span class="fc" id="L38">        this.version = version;</span>
+<span class="fc" id="L39">        this.evento = evento;</span>
+<span class="fc" id="L40">    }</span>
+
+<span class="nc" id="L42">    public Long getPartidoId() { return partidoId; }</span>
+<span class="fc" id="L43">    public int getVersion() { return version; }</span>
+<span class="fc" id="L44">    public String getEvento() { return evento; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

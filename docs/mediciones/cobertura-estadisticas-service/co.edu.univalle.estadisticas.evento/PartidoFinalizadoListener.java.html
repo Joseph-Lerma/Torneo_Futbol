@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PartidoFinalizadoListener.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">estadisticas-service</a> &gt; <a href="index.source.html" class="el_package">co.edu.univalle.estadisticas.evento</a> &gt; <span class="el_source">PartidoFinalizadoListener.java</span></div><h1>PartidoFinalizadoListener.java</h1><pre class="source lang-java linenums">package co.edu.univalle.estadisticas.evento;
+
+import java.util.Optional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import co.edu.univalle.estadisticas.model.PartidoAplicado;
+import co.edu.univalle.estadisticas.repository.PartidoAplicadoRepository;
+import co.edu.univalle.estadisticas.service.TablaService;
+import tools.jackson.databind.json.JsonMapper;
+
+@Component
+public class PartidoFinalizadoListener {
+
+<span class="fc" id="L19">    private static final Logger log = LoggerFactory.getLogger(PartidoFinalizadoListener.class);</span>
+
+    private final TablaService tabla;
+    private final PartidoAplicadoRepository aplicados;
+    private final JsonMapper json;
+
+<span class="fc" id="L25">    public PartidoFinalizadoListener(TablaService tabla, PartidoAplicadoRepository aplicados, JsonMapper json) {</span>
+<span class="fc" id="L26">        this.tabla = tabla;</span>
+<span class="fc" id="L27">        this.aplicados = aplicados;</span>
+<span class="fc" id="L28">        this.json = json;</span>
+<span class="fc" id="L29">    }</span>
+
+    /**
+     * Consumo idempotente: la tabla y el registro del partido se guardan en la misma transacción.
+     * Una versión nueva del mismo partido (corrección, HU-17) deshace primero la anterior.
+     */
+    @RabbitListener(queues = &quot;${estadisticas.colas.partido-finalizado}&quot;)
+    @Transactional
+    public void alFinalizarPartido(PartidoFinalizado evento) {
+<span class="fc" id="L38">        Optional&lt;PartidoAplicado&gt; anterior = aplicados.findTopByPartidoIdOrderByVersionDesc(evento.partidoId());</span>
+<span class="fc bfc" id="L39" title="All 4 branches covered.">        if (anterior.isPresent() &amp;&amp; anterior.get().getVersion() &gt;= evento.version()) {</span>
+<span class="fc" id="L40">            log.info(&quot;PartidoFinalizado repetido o viejo, se descarta: partido {} versión {}&quot;,</span>
+<span class="fc" id="L41">                    evento.partidoId(), evento.version());</span>
+<span class="fc" id="L42">            return;</span>
+        }
+<span class="fc" id="L44">        anterior.ifPresent(a -&gt; tabla.revertir(json.readValue(a.getEvento(), PartidoFinalizado.class)));</span>
+<span class="fc" id="L45">        tabla.aplicar(evento);</span>
+<span class="fc" id="L46">        aplicados.save(new PartidoAplicado(evento.partidoId(), evento.version(), json.writeValueAsString(evento)));</span>
+<span class="fc" id="L47">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

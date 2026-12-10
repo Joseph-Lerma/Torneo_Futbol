@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegistroRechazos.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">torneo-service</a> &gt; <a href="index.source.html" class="el_package">co.edu.univalle.torneo.config</a> &gt; <span class="el_source">RegistroRechazos.java</span></div><h1>RegistroRechazos.java</h1><pre class="source lang-java linenums">package co.edu.univalle.torneo.config;
+
+import java.time.Instant;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authorization.event.AuthorizationDeniedEvent;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+/**
+ * HU-13 / SCRUM-99: cada petición rechazada queda en el log con usuario, operación, recurso y fecha.
+ * Spring Security publica un AuthorizationDeniedEvent tanto si falta el token (401) como si el rol
+ * o el equipo no corresponden (403, @PreAuthorize).
+ */
+@Component
+<span class="fc" id="L23">public class RegistroRechazos {</span>
+
+<span class="fc" id="L25">    private static final Logger log = LoggerFactory.getLogger(&quot;seguridad.rechazos&quot;);</span>
+
+    @EventListener
+    public void alRechazar(AuthorizationDeniedEvent&lt;?&gt; evento) {
+<span class="fc" id="L29">        Authentication quien = evento.getAuthentication().get();</span>
+<span class="pc bpc" id="L30" title="1 of 4 branches missed.">        boolean anonimo = quien == null || quien instanceof AnonymousAuthenticationToken;</span>
+<span class="fc" id="L31">        HttpServletRequest peticion = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();</span>
+<span class="fc" id="L32">        log.warn(&quot;Acceso rechazado {} usuario={} operacion={} recurso={} fecha={}&quot;,</span>
+<span class="fc bfc" id="L33" title="All 4 branches covered.">                anonimo ? 401 : 403, anonimo ? &quot;anonimo&quot; : quien.getName(),</span>
+<span class="fc" id="L34">                peticion.getMethod(), peticion.getRequestURI(), Instant.now());</span>
+<span class="fc" id="L35">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
