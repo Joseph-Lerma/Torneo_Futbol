@@ -199,7 +199,7 @@ Cada push y cada pull request ejecuta `.github/workflows/ci.yml`: compila y prue
 servicios y el frontend. Las ramas `develop` y `main` exigen que el check **CI OK** esté en verde
 y dos aprobaciones para fusionar.
 
-Ejecución verde sobre `main`: (pegar aquí el enlace a la ejecución de GitHub Actions después de fusionar `develop` en `main`).
+Ejecución verde sobre `main`: [ejecución 240 del CI](https://github.com/Joseph-Lerma/Torneo_Futbol/actions/runs/48847184373) (commit `79a409e`, con el que se desplegó en AWS).
 
 ## Flujo de trabajo
 

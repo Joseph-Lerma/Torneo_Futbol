@@ -5,7 +5,7 @@
 # Progreso: en la consola de EC2 -> la instancia -> Actions -> Monitor and troubleshoot ->
 # Get system log, o por SSH: sudo tail -f /var/log/torneo-despliegue.log
 # Tarda unos 15-20 minutos. El sitio queda en https://<IP-con-guiones>.sslip.io
-RAMA=despliegue-aws
+RAMA=main
 REPO=https://github.com/Joseph-Lerma/Torneo_Futbol.git
 
 exec > >(tee /var/log/torneo-despliegue.log | logger -t torneo -s 2>/dev/console) 2>&1

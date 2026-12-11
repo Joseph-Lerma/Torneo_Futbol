@@ -28,7 +28,7 @@ lo emite Let's Encrypt con cert-manager. El dominio es gratis: `<IP-con-guiones>
 Todo desde **CloudShell** en la consola de AWS, región `us-east-1`:
 
 ```bash
-curl -sLo ud.sh https://raw.githubusercontent.com/Joseph-Lerma/Torneo_Futbol/despliegue-aws/deploy/aws-user-data.sh
+curl -sLo ud.sh https://raw.githubusercontent.com/Joseph-Lerma/Torneo_Futbol/main/deploy/aws-user-data.sh
 AMI=$(aws ssm get-parameter --name /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id --query Parameter.Value --output text)
 SG=$(aws ec2 create-security-group --group-name torneo-sg --description "Torneo futbol web y ssh" --query GroupId --output text)
 for p in 22 80 443; do aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port $p --cidr 0.0.0.0/0; done
