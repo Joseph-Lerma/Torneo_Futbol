@@ -59,6 +59,7 @@ form.equipo { border-top-color: var(--oro); }
 .ficha { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .campos { display: flex; flex-direction: column; gap: 0.9rem; }
 .fila { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.75rem; }
+.fila.pareja { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 
 /* zona para soltar o elegir la imagen */
 .carga {
@@ -177,3 +178,10 @@ form.equipo { border-top-color: var(--oro); }
   .ficha { grid-template-columns: minmax(0, 1fr); }
   .carga { height: 150px; }
 }
+
+/* cuenta nueva del delegado */
+.credencial { margin-bottom: 1.25rem; display: grid; gap: 1rem; border-top: 4px solid var(--oro); }
+.credencial dl { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin: 0; }
+.credencial dt { font-size: 0.75rem; color: var(--tinta-suave); }
+.credencial dd { margin: 0; }
+.credencial code { font-size: 1.1rem; background: var(--cal); }

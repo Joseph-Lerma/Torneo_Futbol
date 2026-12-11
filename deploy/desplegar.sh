@@ -45,6 +45,11 @@ if ! kubectl -n torneo get secret torneo-secretos >/dev/null 2>&1; then
     --from-literal=KEYCLOAK_ADMIN_PASSWORD="$(openssl rand -hex 12)"
   echo "Contraseñas generadas y guardadas en el secreto torneo-secretos."
 fi
+# Secreto de la cuenta de servicio de Keycloak (crea los delegados); se agrega también en despliegues viejos
+if [ -z "$(kubectl -n torneo get secret torneo-secretos -o jsonpath='{.data.KEYCLOAK_SERVICIO_SECRETO}')" ]; then
+  kubectl -n torneo patch secret torneo-secretos --type merge \
+    -p "{\"stringData\":{\"KEYCLOAK_SERVICIO_SECRETO\":\"$(openssl rand -hex 16)\"}}"
+fi
 if [ -n "${GHCR_TOKEN:-}" ]; then
   kubectl -n torneo create secret docker-registry ghcr \
     --docker-server=ghcr.io --docker-username="${GHCR_USUARIO:?Falta GHCR_USUARIO}" \

@@ -100,6 +100,18 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // Keycloak u otro servicio necesario no respondió
+    @ExceptionHandler(ServicioNoDisponibleException.class)
+    public ResponseEntity<ApiError> servicioNoDisponible(
+            ServicioNoDisponibleException ex) {
+
+        return construir(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                ex.getMessage(),
+                Map.of()
+        );
+    }
+
     // Token válido pero sin el rol que pide la operación (@PreAuthorize)
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> sinPermiso(AccessDeniedException ex) {

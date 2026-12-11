@@ -1,6 +1,8 @@
 # Keycloak detrás del mismo dominio, en la ruta /auth.
 # Corre en modo start-dev con el realm importado: si el pod se reinicia, vuelve al realm.json
 # (los usuarios organizador y delegado están ahí, así que no se pierde nada de la demo).
+# Ojo: las cuentas de delegado creadas al inscribir equipos sí se pierden si el pod se reinicia;
+# se vuelven a crear inscribiendo el equipo otra vez (ver docs/DESPLIEGUE-AWS.md, limitaciones).
 apiVersion: apps/v1
 kind: Deployment
 metadata: { name: keycloak, namespace: torneo }
@@ -24,6 +26,9 @@ spec:
             - { name: KC_HTTP_RELATIVE_PATH, value: /auth }
             - { name: KC_HOSTNAME, value: "https://__DOMINIO__/auth" }
             - { name: KC_PROXY_HEADERS, value: xforwarded }
+            # secreto del cliente torneo-service (realm.json lo lee como ${KEYCLOAK_SERVICIO_SECRETO})
+            - name: KEYCLOAK_SERVICIO_SECRETO
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: KEYCLOAK_SERVICIO_SECRETO } }
           ports: [{ containerPort: 8080 }]
           readinessProbe:
             tcpSocket: { port: 8080 }

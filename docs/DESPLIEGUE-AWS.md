@@ -98,8 +98,10 @@ aws ec2 delete-security-group --group-name torneo-sg
 ## Limitaciones conocidas
 
 - **Keycloak** corre en modo `start-dev` y reimporta `infra/keycloak/realm.json` al reiniciarse.
-  Los usuarios del realm (`organizador`, `delegado`) siempre están. Los que se creen a mano en la
-  consola se pierden en un reinicio; si se necesitan más delegados, se agregan al `realm.json`.
+  Los usuarios del realm (`organizador`, `delegado`) siempre están. Las cuentas de delegado que
+  crea torneo-service al inscribir un equipo (o las que se creen a mano en la consola) se pierden si
+  el pod de Keycloak se reinicia o se vuelve a desplegar; el equipo sigue en la base, y la cuenta se
+  vuelve a crear en la consola de Keycloak con el rol `delegado` y el atributo `equipo_id` del equipo.
 - **Una réplica de cada cosa y un solo nodo:** alcanza para la demostración, no para alta
   disponibilidad.
 - **`enableServiceLinks: false`** en los pods de la aplicación. Sin eso, Kubernetes inyecta
