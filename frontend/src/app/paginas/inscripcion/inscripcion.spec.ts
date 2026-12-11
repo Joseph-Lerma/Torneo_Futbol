@@ -44,10 +44,24 @@ describe('Inscripcion', () => {
 
   it('el organizador inscribe un equipo y ve la confirmación', async () => {
     await crear(['organizador']);
-    admin.crearEquipo.mockReturnValue(of({ id: 9, nombre: 'Visca Barça' }));
-    enviar('form.equipo', ['Visca Barça', 'Ana']);
-    expect(admin.crearEquipo).toHaveBeenCalledWith('Visca Barça', 'Ana');
+    admin.crearEquipo.mockReturnValue(of({ id: 9, nombre: 'Visca Barça', delegado: 'ana', correoDelegado: null, contrasenaTemporal: null }));
+    enviar('form.equipo', ['Visca Barça', 'ana', 'ana@correo.co']);
+    expect(admin.crearEquipo).toHaveBeenCalledWith('Visca Barça', 'ana', 'ana@correo.co');
     expect(html().querySelector('.aviso')?.textContent).toContain('Visca Barça');
+    expect(html().querySelector('.credencial')).toBeNull();
+  });
+
+  it('muestra una vez la contraseña temporal de la cuenta del delegado', async () => {
+    await crear(['organizador']);
+    admin.crearEquipo.mockReturnValue(of({
+      id: 9, nombre: 'Visca Barça', delegado: 'ana', correoDelegado: 'ana@correo.co', contrasenaTemporal: 'Temporal2345' }));
+    enviar('form.equipo', ['Visca Barça', 'Ana', 'ana@correo.co']);
+    const credencial = html().querySelector('.credencial')!;
+    expect(credencial.textContent).toContain('ana@correo.co');
+    expect(credencial.querySelector('code')?.textContent).toContain('Temporal2345');
+    credencial.querySelector<HTMLButtonElement>('button')!.click();
+    fixture.detectChanges();
+    expect(html().querySelector('.credencial')).toBeNull();
   });
 
   it('el delegado no ve el formulario de equipo e inscribe en su equipo', async () => {

@@ -20,7 +20,7 @@ Proyecto de Desarrollo de Software III · Universidad del Valle · Equipo Visca 
 | `estadisticas-service` | Spring Boot 4 · Java 21 · PostgreSQL | Consume `PartidoFinalizado` una sola vez por partido y versión, y mantiene guardadas la tabla de posiciones y la de goleadores. Tiene además la tabla de contraste que recalcula en cada consulta, solo para la medición de desempeño. |
 | `frontend` | Angular 22 · señales · pnpm | Vista pública (tabla, goleadores y calendario con filtros) y vista de administración (inscripción, calendario, programación y resultados) con inicio de sesión en Keycloak. Diseño propio y responsivo, con las tipografías instaladas en el proyecto. |
 | RabbitMQ | Corredor de mensajes | Lleva `PartidoFinalizado` de un servicio al otro por el exchange `torneo.eventos`. |
-| Keycloak | Identidad | Realm `torneo` (exportado en `infra/keycloak/realm.json`) con los roles `organizador` y `delegado`. Los dos servicios validan el token y aplican la matriz de autorización. |
+| Keycloak | Identidad | Realm `torneo` (exportado en `infra/keycloak/realm.json`) con los roles `organizador` y `delegado`. Los dos servicios validan el token y aplican la matriz de autorización. Al inscribir un equipo, torneo-service crea la cuenta del delegado con la cuenta de servicio `torneo-service` (solo `manage-users` y `view-realm`). |
 | MinIO | Almacenamiento compatible con S3 | Guarda escudos y fotografías; en la base solo queda la clave del objeto. |
 
 Cada servicio tiene su propia base de datos; ninguno lee las tablas del otro.
@@ -89,6 +89,11 @@ Para ver el estado: `docker compose ps`. Para apagar todo: `docker compose down`
 | `organizador` | `organizador` | organizador | — |
 | `delegado` | `delegado` | delegado | `equipo_id = 1` |
 
+Los delegados de los equipos nuevos no se agregan aquí: al inscribir el equipo con el correo del
+delegado, torneo-service crea su cuenta en Keycloak y la pantalla muestra una sola vez la contraseña
+temporal, que Keycloak pide cambiar en el primer ingreso. Esas cuentas viven en el Keycloak de
+`start-dev`: se conservan al detener y arrancar el compose, pero no con `docker compose down`.
+
 El realm se importa solo al arrancar Keycloak. Para obtener un token de prueba:
 
 ```powershell
@@ -128,7 +133,7 @@ organizador, **Partidos**:
 
 | Rol | Inscripción | Partidos |
 |---|---|---|
-| organizador | Pestañas **Equipos** (nombre, delegado y escudo) y **Jugadores** de cualquier equipo | Generar el calendario, programar un partido y registrar su resultado con los goles de cada jugador |
+| organizador | Pestañas **Equipos** (nombre, usuario y correo del delegado, escudo; se le crea la cuenta en Keycloak y se muestra su contraseña temporal una vez) y **Jugadores** de cualquier equipo | Generar el calendario, programar un partido y registrar su resultado con los goles de cada jugador |
 | delegado | Solo **Jugadores**, en su propio equipo | — |
 
 La interfaz solo muestra u oculta: quien autoriza es cada servicio. Si un servicio rechaza una

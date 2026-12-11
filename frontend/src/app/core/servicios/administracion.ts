@@ -14,6 +14,15 @@ export interface EquipoDetalle {
   puntos: number | null;
 }
 
+/** Respuesta de la inscripción: si se creó la cuenta del delegado, trae su contraseña temporal (se muestra una vez). */
+export interface EquipoInscrito {
+  id: number;
+  nombre: string;
+  delegado: string;
+  correoDelegado: string | null;
+  contrasenaTemporal: string | null;
+}
+
 export interface Jugador {
   id: number;
   nombre: string;
@@ -29,8 +38,9 @@ export class Administracion {
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiTorneo;
 
-  crearEquipo(nombre: string, delegado: string): Observable<EquipoResumen> {
-    return this.http.post<EquipoResumen>(`${this.api}/equipos`, { nombre, delegado });
+  /** Inscribe el equipo; con el correo, torneo-service crea en Keycloak la cuenta del delegado. */
+  crearEquipo(nombre: string, delegado: string, correoDelegado: string): Observable<EquipoInscrito> {
+    return this.http.post<EquipoInscrito>(`${this.api}/equipos`, { nombre, delegado, correoDelegado });
   }
 
   subirEscudo(equipoId: number, archivo: File): Observable<unknown> {

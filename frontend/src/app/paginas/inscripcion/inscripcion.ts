@@ -7,6 +7,13 @@ import { Partidos } from '../../core/servicios/partidos';
 import { urlEscudo } from '../../core/imagenes';
 import { FichaEquipo } from './ficha-equipo';
 
+interface Credencial {
+  equipo: string;
+  usuario: string;
+  correo: string;
+  contrasena: string;
+}
+
 /** HU-16 / SCRUM-106: inscribir equipos con escudo (organizador) y jugadores con foto (delegado en su equipo). */
 @Component({
   selector: 'app-inscripcion',
@@ -27,6 +34,8 @@ export class Inscripcion implements OnInit {
   );
 
   protected readonly aviso = signal<string | null>(null);
+  /** Datos de la cuenta recién creada para entregar al delegado; la contraseña no se vuelve a mostrar. */
+  protected readonly credencial = signal<Credencial | null>(null);
   protected readonly error = signal<string | null>(null);
 
   /** Pestaña visible y vista previa de las imágenes elegidas; solo estado de la pantalla. */
@@ -70,14 +79,24 @@ export class Inscripcion implements OnInit {
     vista.set(archivo ? URL.createObjectURL(archivo) : null);
   }
 
-  protected inscribirEquipo(evento: Event, nombre: string, delegado: string, escudo?: File): void {
+  protected inscribirEquipo(evento: Event, nombre: string, delegado: string, correo: string, escudo?: File): void {
     evento.preventDefault();
     this.admin
-      .crearEquipo(nombre, delegado)
+      .crearEquipo(nombre, delegado, correo)
       .pipe(switchMap((e) => this.conArchivo(e, escudo, (id, a) => this.admin.subirEscudo(id, a))))
       .subscribe({
         next: (e) => {
-          this.avisar(`Equipo ${e.nombre} inscrito.`);
+          if (e.contrasenaTemporal) {
+            this.avisar(`Equipo ${e.nombre} inscrito y cuenta de ${e.delegado} creada en Keycloak.`);
+            this.credencial.set({
+              equipo: e.nombre,
+              usuario: e.delegado,
+              correo: e.correoDelegado ?? correo,
+              contrasena: e.contrasenaTemporal,
+            });
+          } else {
+            this.avisar(`Equipo ${e.nombre} inscrito.`);
+          }
           this.limpiar(evento, this.vistaEscudo);
           this.partidos.cargarEquipos();
           this.actualizar();
@@ -134,6 +153,7 @@ export class Inscripcion implements OnInit {
 
   private fallar(err: HttpErrorResponse): void {
     this.aviso.set(null);
+    this.credencial.set(null);
     this.error.set(mensajeDeError(err));
   }
 }

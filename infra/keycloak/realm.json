@@ -37,6 +37,17 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "torneo-service",
+      "name": "torneo-service (cuenta de servicio)",
+      "description": "Crea la cuenta del delegado al inscribir un equipo. Solo puede gestionar usuarios del realm.",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${KEYCLOAK_SERVICIO_SECRETO:torneo-service-dev}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
     }
   ],
   "users": [
@@ -60,6 +71,25 @@
       "attributes": { "equipo_id": ["1"] },
       "credentials": [{ "type": "password", "value": "delegado", "temporary": false }],
       "realmRoles": ["delegado"]
+    },
+    {
+      "username": "service-account-torneo-service",
+      "enabled": true,
+      "serviceAccountClientId": "torneo-service",
+      "clientRoles": { "realm-management": ["manage-users", "view-realm"] }
     }
-  ]
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"equipo_id\",\"displayName\":\"Equipo\",\"validations\":{\"pattern\":{\"pattern\":\"^[0-9]+$\",\"error-message\":\"equipo_id debe ser un número\"}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]},\"multivalued\":false}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\",\"displayDescription\":\"Attributes, which refer to user metadata\"}]}"
+          ]
+        }
+      }
+    ]
+  }
 }
