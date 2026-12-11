@@ -12,7 +12,9 @@ public class Equipo {
     @Column(nullable = false, unique = true, length = 60)
     private String nombre;
 
-    private String delegado;     // usuario de Keycloak del delegado
+    // Delegado responsable (RF-01). Es informativo: la frontera del delegado no lo usa,
+    // el permiso sale del claim equipo_id del token de Keycloak (RQ-03, ver bitácora 2026-12-10).
+    private String delegado;
     private String escudoClave;  // clave del objeto en MinIO, nunca los bytes
 
     public Long getId() { return id; }
