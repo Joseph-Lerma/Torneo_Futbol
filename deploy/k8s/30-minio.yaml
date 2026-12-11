@@ -1,0 +1,62 @@
+# Escudos y fotos. Solo se usa dentro del clúster: las imágenes las entrega torneo-service.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: minio-datos, namespace: torneo }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 2Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: minio, namespace: torneo }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: minio } }
+  template:
+    metadata: { labels: { app: minio } }
+    spec:
+      containers:
+        - name: minio
+          image: cgr.dev/chainguard/minio:latest
+          args: ["server", "/data"]
+          env:
+            - { name: MINIO_ROOT_USER, value: minio }
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: MINIO_PASSWORD } }
+          ports: [{ containerPort: 9000 }]
+          readinessProbe:
+            tcpSocket: { port: 9000 }
+            periodSeconds: 5
+          resources:
+            requests: { memory: 128Mi, cpu: 50m }
+            limits: { memory: 384Mi }
+          volumeMounts: [{ name: datos, mountPath: /data }]
+      volumes:
+        - name: datos
+          persistentVolumeClaim: { claimName: minio-datos }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: minio, namespace: torneo }
+spec:
+  selector: { app: minio }
+  ports: [{ port: 9000 }]
+---
+# Crea el bucket "torneo" (se reintenta hasta que MinIO responde)
+apiVersion: batch/v1
+kind: Job
+metadata: { name: minio-bucket, namespace: torneo }
+spec:
+  backoffLimit: 20
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: mc
+          image: cgr.dev/chainguard/minio-client:latest
+          args: ["mb", "--ignore-existing", "local/torneo"]
+          env:
+            - name: MINIO_PASSWORD
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: MINIO_PASSWORD } }
+            - { name: MC_HOST_local, value: "http://minio:$(MINIO_PASSWORD)@minio:9000" }

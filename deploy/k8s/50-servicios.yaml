@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: torneo-service, namespace: torneo }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: torneo-service } }
+  template:
+    metadata: { labels: { app: torneo-service } }
+    spec:
+      # Sin esto, Kubernetes inyecta variables como RABBITMQ_PORT=tcp://... que chocan con las de Spring
+      enableServiceLinks: false
+      containers:
+        - name: torneo-service
+          image: __IMAGENES__/torneo-futbol-torneo-service:latest
+          imagePullPolicy: Always
+          env:
+            - { name: DB_URL, value: "jdbc:postgresql://torneo-db:5432/torneo_db" }
+            - { name: DB_USER, value: torneo }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: TORNEO_DB_PASSWORD } }
+            - { name: RABBITMQ_HOST, value: rabbitmq }
+            - { name: RABBITMQ_USER, value: torneo }
+            - name: RABBITMQ_PASSWORD
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: RABBITMQ_PASSWORD } }
+            - { name: KEYCLOAK_JWK_URI, value: "http://keycloak:8080/auth/realms/torneo/protocol/openid-connect/certs" }
+            - { name: KEYCLOAK_ISSUER, value: "https://__DOMINIO__/auth/realms/torneo" }
+            - { name: FRONTEND_URL, value: "https://__DOMINIO__" }
+            - { name: ESTADISTICAS_URL, value: "http://estadisticas-service:8082" }
+            - { name: MINIO_ENDPOINT, value: "http://minio:9000" }
+            - { name: MINIO_ACCESS_KEY, value: minio }
+            - name: MINIO_SECRET_KEY
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: MINIO_PASSWORD } }
+            - { name: MINIO_BUCKET, value: torneo }
+            - { name: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=65 -XX:+UseSerialGC" }
+          ports: [{ containerPort: 8081 }]
+          readinessProbe:
+            tcpSocket: { port: 8081 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: { memory: 384Mi, cpu: 100m }
+            limits: { memory: 640Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: torneo-service, namespace: torneo }
+spec:
+  selector: { app: torneo-service }
+  ports: [{ port: 8081 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: estadisticas-service, namespace: torneo }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: estadisticas-service } }
+  template:
+    metadata: { labels: { app: estadisticas-service } }
+    spec:
+      # Sin esto, Kubernetes inyecta variables como RABBITMQ_PORT=tcp://... que chocan con las de Spring
+      enableServiceLinks: false
+      containers:
+        - name: estadisticas-service
+          image: __IMAGENES__/torneo-futbol-estadisticas-service:latest
+          imagePullPolicy: Always
+          env:
+            - { name: DB_URL, value: "jdbc:postgresql://estadisticas-db:5432/estadisticas_db" }
+            - { name: DB_USER, value: estadisticas }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: ESTADISTICAS_DB_PASSWORD } }
+            - { name: RABBITMQ_HOST, value: rabbitmq }
+            - { name: RABBITMQ_USER, value: torneo }
+            - name: RABBITMQ_PASSWORD
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: RABBITMQ_PASSWORD } }
+            - { name: KEYCLOAK_JWK_URI, value: "http://keycloak:8080/auth/realms/torneo/protocol/openid-connect/certs" }
+            - { name: KEYCLOAK_ISSUER, value: "https://__DOMINIO__/auth/realms/torneo" }
+            - { name: FRONTEND_URL, value: "https://__DOMINIO__" }
+            - { name: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=65 -XX:+UseSerialGC" }
+          ports: [{ containerPort: 8082 }]
+          readinessProbe:
+            tcpSocket: { port: 8082 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: { memory: 384Mi, cpu: 100m }
+            limits: { memory: 640Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: estadisticas-service, namespace: torneo }
+spec:
+  selector: { app: estadisticas-service }
+  ports: [{ port: 8082 }]

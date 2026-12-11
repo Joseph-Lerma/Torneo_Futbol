@@ -207,3 +207,4 @@ Ejecución verde sobre `main`: (pegar aquí el enlace a la ejecución de GitHub 
 
 - [Bitácora de decisiones](docs/bitacora.md)
 - [Mediciones de RQ-01, RQ-02 y RQ-03](docs/mediciones/README.md)
+- [Despliegue en AWS con Kubernetes (k3s)](docs/DESPLIEGUE-AWS.md)

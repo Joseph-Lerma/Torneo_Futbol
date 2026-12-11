@@ -1,0 +1,52 @@
+# Un solo dominio con HTTPS (Let's Encrypt vía cert-manager). keycloak-js necesita HTTPS.
+#   /auth                         -> Keycloak
+#   /api/tabla, /api/goleadores   -> estadisticas-service
+#   /api/...                      -> torneo-service (el resto de rutas /api)
+#   /                             -> frontend
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata: { name: letsencrypt }
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: __EMAIL__
+    privateKeySecretRef: { name: letsencrypt-cuenta }
+    solvers:
+      - http01:
+          ingress: { ingressClassName: traefik }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: { name: torneo-tls, namespace: torneo }
+spec:
+  secretName: torneo-tls
+  dnsNames: ["__DOMINIO__"]
+  issuerRef: { name: letsencrypt, kind: ClusterIssuer }
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata: { name: redirigir-https, namespace: torneo }
+spec:
+  redirectScheme: { scheme: https, permanent: true }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: torneo
+  namespace: torneo
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: torneo-redirigir-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: ["__DOMINIO__"]
+      secretName: torneo-tls
+  rules:
+    - host: "__DOMINIO__"
+      http:
+        paths:
+          - { path: /auth, pathType: Prefix, backend: { service: { name: keycloak, port: { number: 8080 } } } }
+          - { path: /api/tabla, pathType: Prefix, backend: { service: { name: estadisticas-service, port: { number: 8082 } } } }
+          - { path: /api/goleadores, pathType: Prefix, backend: { service: { name: estadisticas-service, port: { number: 8082 } } } }
+          - { path: /api, pathType: Prefix, backend: { service: { name: torneo-service, port: { number: 8081 } } } }
+          - { path: /, pathType: Prefix, backend: { service: { name: frontend, port: { number: 80 } } } }
