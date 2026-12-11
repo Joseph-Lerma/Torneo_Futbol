@@ -4,6 +4,16 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { EquipoResumen, Pagina, Partido } from './partidos';
 
+/** posicion y puntos los trae torneo-service de estadisticas-service; null si aún no hay datos. */
+export interface EquipoDetalle {
+  id: number;
+  nombre: string;
+  delegado: string;
+  tieneEscudo: boolean;
+  posicion: number | null;
+  puntos: number | null;
+}
+
 export interface Jugador {
   id: number;
   nombre: string;
@@ -33,6 +43,15 @@ export class Administracion {
 
   subirFoto(jugadorId: number, archivo: File): Observable<unknown> {
     return this.http.post(`${this.api}/jugadores/${jugadorId}/foto`, this.formulario(archivo));
+  }
+
+  equipo(equipoId: number): Observable<EquipoDetalle> {
+    return this.http.get<EquipoDetalle>(`${this.api}/equipos/${equipoId}`);
+  }
+
+  /** Los equipos que ya pueden entrar al calendario, según el backend. */
+  habilitados(): Observable<EquipoResumen[]> {
+    return this.http.get<EquipoResumen[]>(`${this.api}/equipos/habilitados`);
   }
 
   plantilla(equipoId: number): Observable<Jugador[]> {

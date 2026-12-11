@@ -35,6 +35,7 @@ export interface Filtros {
 export interface EquipoResumen {
   id: number;
   nombre: string;
+  tieneEscudo?: boolean;
 }
 
 /** Estado del calendario (filtros, página y resultado) en señales; los datos vienen de torneo-service. */

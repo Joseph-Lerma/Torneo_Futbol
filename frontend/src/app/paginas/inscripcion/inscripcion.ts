@@ -4,10 +4,13 @@ import { Observable, map, of, switchMap } from 'rxjs';
 import { Administracion, mensajeDeError } from '../../core/servicios/administracion';
 import { Auth } from '../../core/servicios/auth';
 import { Partidos } from '../../core/servicios/partidos';
+import { urlEscudo } from '../../core/imagenes';
+import { FichaEquipo } from './ficha-equipo';
 
 /** HU-16 / SCRUM-106: inscribir equipos con escudo (organizador) y jugadores con foto (delegado en su equipo). */
 @Component({
   selector: 'app-inscripcion',
+  imports: [FichaEquipo],
   styleUrl: './inscripcion.css',
   templateUrl: './inscripcion.html',
 })
@@ -31,11 +34,31 @@ export class Inscripcion implements OnInit {
   protected readonly vistaEscudo = signal<string | null>(null);
   protected readonly vistaFoto = signal<string | null>(null);
 
+  /** Equipos que el backend da por habilitados (RF-03) y equipo cuya ficha se muestra. */
+  protected readonly habilitados = signal<ReadonlySet<number>>(new Set());
+  private readonly elegido = signal<number | null>(null);
+  protected readonly equipoFicha = computed(() =>
+    this.auth.esOrganizador() ? (this.elegido() ?? this.partidos.equipos()[0]?.id ?? null) : this.auth.equipoId(),
+  );
+  /** Sube con cada inscripción para que la ficha se vuelva a pedir. */
+  protected readonly version = signal(0);
+  protected readonly urlEscudo = urlEscudo;
+
   ngOnInit(): void {
     this.partidos.cargarEquipos();
+    this.cargarHabilitados();
     if (this.auth.esOrganizador()) {
       this.pestana.set('equipos');
     }
+  }
+
+  protected verEquipo(id: number): void {
+    this.elegido.set(id);
+    this.pestana.set('jugadores');
+  }
+
+  protected elegirEquipo(valor: string): void {
+    this.elegido.set(Number(valor));
   }
 
   protected previsualizar(input: HTMLInputElement, vista: WritableSignal<string | null>): void {
@@ -57,6 +80,7 @@ export class Inscripcion implements OnInit {
           this.avisar(`Equipo ${e.nombre} inscrito.`);
           this.limpiar(evento, this.vistaEscudo);
           this.partidos.cargarEquipos();
+          this.actualizar();
         },
         error: (err: HttpErrorResponse) => this.fallar(err),
       });
@@ -73,6 +97,8 @@ export class Inscripcion implements OnInit {
         next: (j) => {
           this.avisar(`Jugador ${j.nombre} (${j.numero}) inscrito.`);
           this.limpiar(evento, this.vistaFoto);
+          this.elegido.set(equipoId);
+          this.actualizar();
         },
         error: (err: HttpErrorResponse) => this.fallar(err),
       });
@@ -85,6 +111,15 @@ export class Inscripcion implements OnInit {
     subir: (id: number, archivo: File) => Observable<unknown>,
   ): Observable<T> {
     return archivo ? subir(creado.id, archivo).pipe(map(() => creado)) : of(creado);
+  }
+
+  private cargarHabilitados(): void {
+    this.admin.habilitados().subscribe((lista) => this.habilitados.set(new Set(lista.map((e) => e.id))));
+  }
+
+  private actualizar(): void {
+    this.cargarHabilitados();
+    this.version.update((v) => v + 1);
   }
 
   private limpiar(evento: Event, vista: WritableSignal<string | null>): void {
