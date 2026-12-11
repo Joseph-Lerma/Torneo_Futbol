@@ -24,6 +24,9 @@ spec:
               valueFrom: { secretKeyRef: { name: torneo-secretos, key: RABBITMQ_PASSWORD } }
             - { name: KEYCLOAK_JWK_URI, value: "http://keycloak:8080/auth/realms/torneo/protocol/openid-connect/certs" }
             - { name: KEYCLOAK_ISSUER, value: "https://__DOMINIO__/auth/realms/torneo" }
+            - { name: KEYCLOAK_URL, value: "http://keycloak:8080/auth" }
+            - name: KEYCLOAK_SERVICIO_SECRETO
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: KEYCLOAK_SERVICIO_SECRETO } }
             - { name: FRONTEND_URL, value: "https://__DOMINIO__" }
             - { name: ESTADISTICAS_URL, value: "http://estadisticas-service:8082" }
             - { name: MINIO_ENDPOINT, value: "http://minio:9000" }

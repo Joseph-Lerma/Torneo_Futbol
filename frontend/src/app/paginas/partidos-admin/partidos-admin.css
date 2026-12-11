@@ -6,6 +6,10 @@
 }
 
 .panel label { flex: 1; }
+
+form.correccion { border-top-color: var(--oro); }
+.formularios:has(> form:only-child) { grid-template-columns: minmax(0, 760px); }
+.nota { margin: 0; color: var(--tinta-suave); font-size: 0.85rem; }
 .generar { background: var(--oro); color: var(--cesped-900); white-space: nowrap; }
 .generar:hover { background: #ffd23f; }
 

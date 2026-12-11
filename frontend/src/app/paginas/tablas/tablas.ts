@@ -1,5 +1,6 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { Estadisticas } from '../../core/servicios/estadisticas';
+import { urlEscudo } from '../../core/imagenes';
 
 /** Cada cuánto se vuelve a pedir la tabla: con la meta de 5 s del RF-07, el cambio se ve sin recargar. */
 export const REFRESCO_MS = 3000;
@@ -12,6 +13,7 @@ export const REFRESCO_MS = 3000;
 })
 export class Tablas implements OnInit {
   protected readonly estadisticas = inject(Estadisticas);
+  protected readonly urlEscudo = urlEscudo;
   private readonly destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {

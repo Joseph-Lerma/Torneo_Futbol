@@ -12,13 +12,27 @@
 
 @if (aviso()) { <p class="aviso">{{ aviso() }}</p> }
 @if (error()) { <p class="error">{{ error() }}</p> }
+@if (credencial(); as c) {
+  <section class="credencial tarjeta" role="status">
+    <div class="titulo">
+      <h3>Cuenta del delegado de {{ c.equipo }}</h3>
+      <p>Entrégale estos datos. Al entrar por primera vez, Keycloak le pedirá cambiar la contraseña; esta no se vuelve a mostrar.</p>
+    </div>
+    <dl>
+      <div><dt>Usuario</dt><dd>{{ c.usuario }}</dd></div>
+      <div><dt>Correo</dt><dd>{{ c.correo }}</dd></div>
+      <div><dt>Contraseña temporal</dt><dd><code>{{ c.contrasena }}</code></dd></div>
+    </dl>
+    <div class="acciones"><button type="button" (click)="credencial.set(null)">Listo, ya la entregué</button></div>
+  </section>
+}
 
 @if (auth.esOrganizador()) {
   <section class="vista" [hidden]="pestana() !== 'equipos'">
-    <form class="equipo tarjeta" (submit)="inscribirEquipo($event, nombre.value, delegado.value, escudo.files?.[0])">
+    <form class="equipo tarjeta" (submit)="inscribirEquipo($event, nombre.value, delegado.value, correo.value, escudo.files?.[0])">
       <div class="titulo">
         <h3>Nuevo equipo</h3>
-        <p>Registra el club con su delegado responsable y su escudo.</p>
+        <p>Registra el club con su escudo. La cuenta del delegado se crea en Keycloak con una contraseña temporal.</p>
       </div>
       <div class="ficha">
         <label class="carga escudo">
@@ -34,7 +48,10 @@
         </label>
         <div class="campos">
           <label>Nombre del equipo <input #nombre name="nombre" placeholder="Ej. Deportivo Univalle" /></label>
-          <label>Delegado <input #delegado name="delegado" placeholder="Usuario del delegado en Keycloak" /></label>
+          <div class="fila pareja">
+            <label>Usuario del delegado <input #delegado name="delegado" required autocomplete="off" placeholder="Ej. ana.perez" /></label>
+            <label>Correo del delegado <input #correo name="correo" type="email" required autocomplete="off" placeholder="ana@correo.co" /></label>
+          </div>
         </div>
       </div>
       <div class="acciones"><button type="submit">Inscribir equipo</button></div>
@@ -42,9 +59,19 @@
 
     <aside class="tarjeta lista">
       <h3>Equipos inscritos</h3>
+      <p class="ayuda">Habilitado: ya puede entrar al calendario. Toca un equipo para ver su plantilla.</p>
       <ul>
         @for (eq of equiposDisponibles(); track eq.id) {
-          <li><span class="inicial">{{ eq.nombre.charAt(0) }}</span>{{ eq.nombre }}</li>
+          <li>
+            <button type="button" class="equipo-fila" (click)="verEquipo(eq.id)">
+              <span class="inicial">
+                {{ eq.nombre.charAt(0) }}
+                @if (eq.tieneEscudo) { <img [src]="urlEscudo(eq.id)" alt="" /> }
+              </span>
+              <span class="nombre">{{ eq.nombre }}</span>
+              @if (habilitados().has(eq.id)) { <span class="habilitado">Habilitado</span> }
+            </button>
+          </li>
         } @empty {
           <li class="vacio">Aún no hay equipos.</li>
         }
@@ -73,9 +100,9 @@
       </label>
       <div class="campos">
         <label>Equipo
-          <select #equipo [disabled]="!auth.esOrganizador()">
+          <select #equipo [disabled]="!auth.esOrganizador()" (change)="elegirEquipo(equipo.value)">
             @for (eq of equiposDisponibles(); track eq.id) {
-              <option [value]="eq.id">{{ eq.nombre }}</option>
+              <option [value]="eq.id" [selected]="eq.id === equipoFicha()">{{ eq.nombre }}</option>
             }
           </select>
         </label>
@@ -88,4 +115,8 @@
     </div>
     <div class="acciones"><button type="submit">Inscribir jugador</button></div>
   </form>
+
+  @if (equipoFicha(); as id) {
+    <app-ficha-equipo [equipoId]="id" [habilitado]="habilitados().has(id)" [version]="version()" />
+  }
 </section>
