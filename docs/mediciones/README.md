@@ -1,84 +1,73 @@
-# Mediciones de los requisitos de calidad
+# Mediciones de los escenarios de calidad
 
-Resultados de los tres escenarios del enunciado y el procedimiento para repetir cada uno.
-Cada guion deja su evidencia en esta carpeta; ningún número de esta página se copia a mano de una
-captura de pantalla.
+Resultados medidos de los tres requisitos de calidad del proyecto y el procedimiento para repetir
+cada medición. Las salidas completas de cada herramienta están en esta misma carpeta.
 
 ## Resultados
 
-| Escenario | Meta | Resultado medido | ¿Cumple? | Evidencia |
-|---|---|---|---|---|
-| **RQ-01 Desempeño** (atributo asignado) · 30 clientes, 60 s, torneo de 20 equipos y 190 partidos | p95 < 300 ms · ≥ 100 peticiones/s · 0 % sin atender | Tabla materializada: **p95 7,6 ms**, promedio 4,5 ms, **6091 peticiones/s**, **0 %** errores. Contraste (recalcula en cada consulta): p95 31,8 ms, 1699,7 peticiones/s, 0 % errores | Sí | [`desempeno.md`](desempeno.md), [`k6-materializada.txt`](k6-materializada.txt), [`k6-contraste.txt`](k6-contraste.txt) |
-| **RQ-02 Testabilidad** · capa de dominio de los dos servicios, sin servicios externos | Cobertura de instrucciones del dominio ≥ 70 % · suite < 60 s · un caso por criterio de desempate · al invertir un criterio falla una prueba que lo nombra | torneo-service: **100 %**, 59 pruebas en **50 s**. estadisticas-service: **96,4 %**, 31 pruebas en **25 s**. Al invertir la diferencia de goles falla `desempataPorDiferenciaDeGoles` | Sí | [`testabilidad.txt`](testabilidad.txt), [`criterio-invertido.txt`](criterio-invertido.txt), informes JaCoCo en [`cobertura-torneo-service/`](cobertura-torneo-service/index.html) y [`cobertura-estadisticas-service/`](cobertura-estadisticas-service/index.html) |
-| **RQ-03 Seguridad** · delegado con token válido contra las operaciones del organizador | Las 6 operaciones del organizador responden 403 · cambiar el id de equipo no permite escribir en otro · los rechazos quedan registrados · sin token responde 401 | Medido el 2026-12-11: **17 de 17** respuestas coinciden con la matriz. Las **6** operaciones del organizador pedidas por el delegado responden **403**, incluida la suplantación sobre el equipo 2. Sin token responde **401**. Los **7** rechazos quedan en el registro con usuario, operación y recurso | Sí | [`seguridad.md`](seguridad.md) y las pruebas `SeguridadPorRolTests`, `FronteraDelegadoTests` y `RegistroRechazosTests` |
+| Requisito | Medida | Meta | Resultado medido | Evidencia | ¿Cumple? |
+|---|---|---|---|---|---|
+| RQ-01 Desempeño | Latencia p95 de `GET /api/tabla` con 30 clientes durante 60 s | < 300 ms | **7,6 ms** (promedio 4,5 ms) | `desempeno.md`, `k6-materializada.txt` | Sí |
+| RQ-01 Desempeño | Peticiones por segundo sostenidas | ≥ 100 | **6091** | `desempeno.md` | Sí |
+| RQ-01 Desempeño | Peticiones no atendidas | 0 % | **0 %** | `desempeno.md` | Sí |
+| RQ-01 Desempeño | Contraste: misma carga contra `GET /api/tabla/contraste` | se registra | p95 31,8 ms (promedio 17,3 ms), 1699,7 peticiones/s, 0 % errores: la materializada es 4,2 veces más rápida en p95 | `desempeno.md`, `k6-contraste.txt` | — |
+| RQ-01 Desempeño | Tiempo entre registrar un resultado y ver la tabla cambiada (RF-07) | < 5 s | _pendiente_ | `evento-e2e.txt` | _pendiente_ |
+| RQ-02 Testabilidad | Cobertura de instrucciones de la capa de dominio, por servicio | ≥ 70 % | torneo-service **100 %** · estadisticas-service **96,4 %** | `testabilidad.txt`, `cobertura-*/index.html` | Sí |
+| RQ-02 Testabilidad | Tiempo de la suite completa, por servicio | < 60 s | torneo-service **50 s** (59 pruebas) · estadisticas-service **25 s** (31 pruebas) | `testabilidad.txt` | Sí |
+| RQ-02 Testabilidad | Al invertir un criterio de desempate falla una prueba que lo nombra | al menos una | Al invertir la diferencia de goles falla `desempataPorDiferenciaDeGoles` | `criterio-invertido.txt` | Sí |
+| RQ-03 Seguridad | Las seis operaciones del organizador con token de delegado | 6 de 6 con 403 | **6 de 6 con 403** (17 de 17 filas de la matriz coinciden) | `seguridad.md` | Sí |
+| RQ-03 Seguridad | Delegado que cambia el id de equipo | 403 | **403** | `seguridad.md` (fila 7) | Sí |
+| RQ-03 Seguridad | Intentos rechazados en el registro | 6 de 6 | **6 de 6** (más el 401 sin token) | `rechazos.txt` | Sí |
+| RQ-03 Seguridad | Petición sin token | 401 | **401** | `seguridad.md` (fila 17) | Sí |
 
-## Cómo repetir las mediciones
+Fechas de medición: RQ-01 el 2026-12-09, RQ-02 el 2026-12-10 y RQ-03 el 2026-12-11. La fila de RF-07
+sigue _pendiente_: se completa corriendo `verificar-evento.ps1` como indica la sección de RQ-01.
 
-Todo se corre en PowerShell desde la **raíz del repositorio**, con Docker Desktop abierto.
+## Cómo repetir cada medición
 
-### 0. Sistema limpio y torneo sembrado (para RQ-01 y RQ-03)
+Todo en PowerShell, con Docker Desktop abierto. Los guiones están en `infra/`.
+
+### RQ-01 · Desempeño
 
 ```powershell
 cd infra
 docker compose down -v
 docker compose up -d --build
-# Esperar ~1 minuto a que Keycloak y los servicios terminen de arrancar
+powershell -ExecutionPolicy Bypass -File .\verificar-evento.ps1 | Out-File -Encoding utf8 ..\docs\mediciones\evento-e2e.txt
+docker compose down -v
+docker compose up -d --build
 powershell -ExecutionPolicy Bypass -File .\sembrar-torneo.ps1
-cd ..
+powershell -ExecutionPolicy Bypass -File .\medir-desempeno.ps1
 ```
 
-`sembrar-torneo.ps1` carga 20 equipos de 7 jugadores, genera los 190 partidos y registra el
-resultado de todos. Es la carga que exige el escenario de desempeño.
+`verificar-evento.ps1` mide RF-07 con un partido 2-1. `sembrar-torneo.ps1` carga 20 equipos y 190
+partidos finalizados (el torneo del escenario). `medir-desempeno.ps1` corre `carga/tabla.js` con k6
+(30 clientes, 60 s) contra la tabla materializada y contra la de contraste, y escribe `desempeno.md`
+con p95, promedio, peticiones por segundo y errores de las dos. Si k6 no está instalado usa la
+imagen `grafana/k6` de Docker.
 
-### RQ-01 Desempeño
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\infra\medir-desempeno.ps1
-```
-
-Corre k6 (30 clientes, 60 s, guion `infra/carga/tabla.js`) contra `GET /api/tabla`, la tabla
-materializada, y contra `GET /api/tabla/contraste`, que recalcula recorriendo los partidos en cada
-consulta. Si k6 no está instalado usa la imagen `grafana/k6`. Reescribe `desempeno.md`,
-`k6-*.json` y `k6-*.txt`.
-
-### RQ-03 Seguridad
-
-```powershell
-cd infra
-powershell -ExecutionPolicy Bypass -File .\matriz-autorizacion.ps1
-docker compose logs torneo-service | Select-String "Acceso rechazado"
-cd ..
-```
-
-El guion pide un token real de cada rol a Keycloak (`organizador` y `delegado`; el delegado es del
-equipo 1). Ejecuta las 16 peticiones de la matriz (8 operaciones × 2 roles), incluido el intento de
-suplantación: el delegado inscribe un jugador en el equipo 2. Agrega una petición sin token y
-escribe la tabla de esperado frente a obtenido en `seguridad.md`. El segundo comando muestra el
-registro de intentos rechazados que deja `RegistroRechazos`.
-
-Los cuerpos de resultado del guion no cuadran a propósito: cuando la autorización deja pasar al
-organizador, el servicio responde 409 y no cambia ningún dato.
-
-### RQ-02 Testabilidad
-
-No necesita el sistema levantado; Docker solo hace falta para las pruebas de integración
-(Testcontainers).
+### RQ-02 · Testabilidad
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\infra\medir-testabilidad.ps1
 ```
 
-Corre `mvnw verify` en los dos servicios y anota pruebas, tiempo de la suite y cobertura del dominio
-en `testabilidad.txt`. Copia los informes JaCoCo a `cobertura-*/` e invierte temporalmente el
-criterio de diferencia de goles en `CalculadoraTabla` para dejar en `criterio-invertido.txt` la
-prueba que falla. Después deja el código como estaba.
+Desde la raíz del repositorio. Corre `mvnw verify` en los dos servicios (JaCoCo genera la cobertura y
+la construcción falla si el dominio baja del 70 %), copia los informes a `cobertura-torneo-service/`
+y `cobertura-estadisticas-service/`, guarda el tiempo en `testabilidad.txt`, invierte el criterio de
+diferencia de goles en `CalculadoraTabla`, corre sus pruebas, guarda en `criterio-invertido.txt`
+cuál falló y deja el código como estaba.
 
-### Evidencia adicional: RF-07 (tabla actualizada en menos de 5 s)
+### RQ-03 · Seguridad
 
 ```powershell
 cd infra
-powershell -ExecutionPolicy Bypass -File .\verificar-evento.ps1
-cd ..
+powershell -ExecutionPolicy Bypass -File .\matriz-autorizacion.ps1
+docker compose logs torneo-service | Select-String "Acceso rechazado" | Out-File -Encoding utf8 ..\docs\mediciones\rechazos.txt
 ```
 
-Registra un resultado 2-1 y mide cuánto tarda la tabla de estadisticas-service en reflejarlo.
+Con el torneo sembrado. Pide un token de cada rol a Keycloak, ejecuta las 16 peticiones de la matriz
+(8 operaciones por 2 roles, incluida la suplantación con el id de otro equipo) y una sin token, y escribe
+`seguridad.md` con esperado frente a obtenido. El registro de rechazos debe tener las seis peticiones
+403 del delegado. Las pruebas automáticas equivalentes son `SeguridadTests`, `SeguridadPorRolTests` y
+`FronteraDelegadoTests` en `torneo-service`.
