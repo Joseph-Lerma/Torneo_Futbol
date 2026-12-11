@@ -1,4 +1,4 @@
-# T-09 / SCRUM-100 (RQ-03 Seguridad): pide un token de cada rol a Keycloak y ejecuta las 16 peticiones de la
+﻿# T-09 / SCRUM-100 (RQ-03 Seguridad): pide un token de cada rol a Keycloak y ejecuta las 16 peticiones de la
 # matriz de autorización (8 operaciones x 2 roles), incluido el delegado que cambia el id de equipo, más una sin
 # token. Deja la tabla de esperado frente a obtenido en docs/mediciones/seguridad.md.
 # Con todo levantado y el torneo sembrado (sembrar-torneo.ps1), desde infra/:
