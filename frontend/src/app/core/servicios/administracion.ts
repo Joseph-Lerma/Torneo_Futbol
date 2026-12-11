@@ -68,12 +68,23 @@ export class Administracion {
       .pipe(map((p) => p.content));
   }
 
+  partidosFinalizados(): Observable<Partido[]> {
+    return this.http
+      .get<Pagina<Partido>>(`${this.api}/partidos`, { params: { estado: 'FINALIZADO', size: 1000 } })
+      .pipe(map((p) => p.content));
+  }
+
   programar(partidoId: number, fechaHora: string, escenario: string): Observable<Partido> {
     return this.http.put<Partido>(`${this.api}/partidos/${partidoId}/programacion`, { fechaHora, escenario });
   }
 
   registrarResultado(partidoId: number, golesLocal: number, golesVisitante: number, anotadores: number[]): Observable<Partido> {
     return this.http.post<Partido>(`${this.api}/partidos/${partidoId}/resultado`, { golesLocal, golesVisitante, anotadores });
+  }
+
+  /** RF-11: reemplaza el resultado de un partido ya finalizado; el backend reajusta las tablas. */
+  corregirResultado(partidoId: number, golesLocal: number, golesVisitante: number, anotadores: number[]): Observable<Partido> {
+    return this.http.put<Partido>(`${this.api}/partidos/${partidoId}/resultado`, { golesLocal, golesVisitante, anotadores });
   }
 
   private formulario(archivo: File): FormData {
