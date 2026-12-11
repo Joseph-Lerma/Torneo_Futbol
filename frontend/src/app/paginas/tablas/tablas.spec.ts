@@ -44,4 +44,14 @@ describe('Tablas', () => {
     expect(html.querySelector('.posiciones .puntos')?.textContent).toBe('3');
     expect(html.querySelector('.goleadores tbody')?.textContent).toContain('Ana');
   });
+
+  it('pide el escudo de cada equipo a torneo-service', () => {
+    estadisticas.posiciones.set([
+      { posicion: 1, equipoId: 4, equipo: 'Real Univalle', jugados: 0, ganados: 0, empatados: 0, perdidos: 0,
+        golesAFavor: 0, golesEnContra: 0, diferenciaGoles: 0, puntos: 0 },
+    ]);
+    fixture.detectChanges();
+    const img = (fixture.nativeElement as HTMLElement).querySelector<HTMLImageElement>('.posiciones .escudo img');
+    expect(img?.getAttribute('src')).toContain('/equipos/4/escudo');
+  });
 });
