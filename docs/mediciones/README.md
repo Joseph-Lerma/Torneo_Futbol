@@ -7,20 +7,20 @@ cada medición. Las salidas completas de cada herramienta están en esta misma c
 
 | Requisito | Medida | Meta | Resultado medido | Evidencia | ¿Cumple? |
 |---|---|---|---|---|---|
-| RQ-01 Desempeño | Latencia p95 de `GET /api/tabla` con 30 clientes durante 60 s | < 300 ms | _pendiente_ | `desempeno.md`, `k6-materializada.txt` | _pendiente_ |
-| RQ-01 Desempeño | Peticiones por segundo sostenidas | ≥ 100 | _pendiente_ | `desempeno.md` | _pendiente_ |
-| RQ-01 Desempeño | Peticiones no atendidas | 0 % | _pendiente_ | `desempeno.md` | _pendiente_ |
-| RQ-01 Desempeño | Contraste: misma carga contra `GET /api/tabla/contraste` | se registra | _pendiente_ | `desempeno.md`, `k6-contraste.txt` | — |
-| RQ-01 Desempeño | Tiempo entre registrar un resultado y ver la tabla cambiada (RF-07) | < 5 s | _pendiente_ | `evento-e2e.txt` | _pendiente_ |
-| RQ-02 Testabilidad | Cobertura de instrucciones de la capa de dominio, por servicio | ≥ 70 % | _pendiente_ | `testabilidad.txt`, `cobertura-*/index.html` | _pendiente_ |
-| RQ-02 Testabilidad | Tiempo de la suite completa, por servicio | < 60 s | _pendiente_ | `testabilidad.txt` | _pendiente_ |
-| RQ-02 Testabilidad | Al invertir un criterio de desempate falla una prueba que lo nombra | al menos una | _pendiente_ | `criterio-invertido.txt` | _pendiente_ |
-| RQ-03 Seguridad | Las seis operaciones del organizador con token de delegado | 6 de 6 con 403 | _pendiente_ | `seguridad.md` | _pendiente_ |
-| RQ-03 Seguridad | Delegado que cambia el id de equipo | 403 | _pendiente_ | `seguridad.md` (fila 7) | _pendiente_ |
-| RQ-03 Seguridad | Intentos rechazados en el registro | 6 de 6 | _pendiente_ | `rechazos.txt` | _pendiente_ |
-| RQ-03 Seguridad | Petición sin token | 401 | _pendiente_ | `seguridad.md` (fila 17) | _pendiente_ |
+| RQ-01 Desempeño | Latencia p95 de `GET /api/tabla` con 30 clientes durante 60 s | < 300 ms | **7,6 ms** (promedio 4,5 ms) | `desempeno.md`, `k6-materializada.txt` | Sí |
+| RQ-01 Desempeño | Peticiones por segundo sostenidas | ≥ 100 | **6091** | `desempeno.md` | Sí |
+| RQ-01 Desempeño | Peticiones no atendidas | 0 % | **0 %** | `desempeno.md` | Sí |
+| RQ-01 Desempeño | Contraste: misma carga contra `GET /api/tabla/contraste` | se registra | p95 31,8 ms (promedio 17,3 ms), 1699,7 peticiones/s, 0 % errores: la materializada es 4,2 veces más rápida en p95 | `desempeno.md`, `k6-contraste.txt` | — |
+| RQ-01 Desempeño | Tiempo entre registrar un resultado y ver la tabla cambiada (RF-07) | < 5 s | **0,45 s** (partido 2-1, medido el 2026-12-11) | `evento-e2e.txt` | Sí |
+| RQ-02 Testabilidad | Cobertura de instrucciones de la capa de dominio, por servicio | ≥ 70 % | torneo-service **100 %** · estadisticas-service **96,4 %** | `testabilidad.txt`, `cobertura-*/index.html` | Sí |
+| RQ-02 Testabilidad | Tiempo de la suite completa, por servicio | < 60 s | torneo-service **50 s** (59 pruebas) · estadisticas-service **25 s** (31 pruebas) | `testabilidad.txt` | Sí |
+| RQ-02 Testabilidad | Al invertir un criterio de desempate falla una prueba que lo nombra | al menos una | Al invertir la diferencia de goles falla `desempataPorDiferenciaDeGoles` | `criterio-invertido.txt` | Sí |
+| RQ-03 Seguridad | Las seis operaciones del organizador con token de delegado | 6 de 6 con 403 | **6 de 6 con 403** (17 de 17 filas de la matriz coinciden) | `seguridad.md` | Sí |
+| RQ-03 Seguridad | Delegado que cambia el id de equipo | 403 | **403** | `seguridad.md` (fila 7) | Sí |
+| RQ-03 Seguridad | Intentos rechazados en el registro | 6 de 6 | **6 de 6** (más el 401 sin token) | `rechazos.txt` | Sí |
+| RQ-03 Seguridad | Petición sin token | 401 | **401** | `seguridad.md` (fila 17) | Sí |
 
-Cada _pendiente_ se reemplaza con el número que dejó el guion correspondiente.
+Fechas de medición: RQ-01 el 2026-12-09, RQ-02 el 2026-12-10, RQ-03 y RF-07 el 2026-12-11.
 
 ## Cómo repetir cada medición
 

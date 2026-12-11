@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: frontend, namespace: torneo }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: frontend } }
+  template:
+    metadata: { labels: { app: frontend } }
+    spec:
+      # Sin esto, Kubernetes inyecta variables como RABBITMQ_PORT=tcp://... que chocan con las de Spring
+      enableServiceLinks: false
+      containers:
+        - name: frontend
+          image: __IMAGENES__/torneo-futbol-frontend:latest
+          imagePullPolicy: Always
+          ports: [{ containerPort: 80 }]
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+          resources:
+            requests: { memory: 16Mi, cpu: 10m }
+            limits: { memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: frontend, namespace: torneo }
+spec:
+  selector: { app: frontend }
+  ports: [{ port: 80 }]

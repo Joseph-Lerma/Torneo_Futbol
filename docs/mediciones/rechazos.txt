@@ -1,0 +1,7 @@
+2026-12-11T05:11:21.169Z  WARN 1 --- [torneo-service] [nio-8081-exec-7] seguridad.rechazos : Acceso rechazado 403 usuario=delegado operacion=POST recurso=/api/equipos fecha=2026-12-11T05:11:21.169082829Z
+2026-12-11T05:11:21.508Z  WARN 1 --- [torneo-service] [nio-8081-exec-1] seguridad.rechazos : Acceso rechazado 403 usuario=delegado operacion=POST recurso=/api/equipos/2/jugadores fecha=2026-12-11T05:11:21.508578643Z
+2026-12-11T05:11:21.592Z  WARN 1 --- [torneo-service] [nio-8081-exec-3] seguridad.rechazos : Acceso rechazado 403 usuario=delegado operacion=POST recurso=/api/calendario/generar fecha=2026-12-11T05:11:21.592292178Z
+2026-12-11T05:11:21.669Z  WARN 1 --- [torneo-service] [nio-8081-exec-5] seguridad.rechazos : Acceso rechazado 403 usuario=delegado operacion=PUT recurso=/api/partidos/1/programacion fecha=2026-12-11T05:11:21.669329022Z
+2026-12-11T05:11:21.772Z  WARN 1 --- [torneo-service] [nio-8081-exec-7] seguridad.rechazos : Acceso rechazado 403 usuario=delegado operacion=POST recurso=/api/partidos/1/resultado fecha=2026-12-11T05:11:21.772226731Z
+2026-12-11T05:11:21.873Z  WARN 1 --- [torneo-service] [nio-8081-exec-9] seguridad.rechazos : Acceso rechazado 403 usuario=delegado operacion=PUT recurso=/api/partidos/1/resultado fecha=2026-12-11T05:11:21.873358137Z
+2026-12-11T05:11:21.957Z  WARN 1 --- [torneo-service] [nio-8081-exec-1] seguridad.rechazos : Acceso rechazado 401 usuario=anonimo operacion=POST recurso=/api/calendario/generar fecha=2026-12-11T05:11:21.957936740Z

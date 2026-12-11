@@ -1,0 +1,80 @@
+# Una base de datos por servicio, igual que en el compose: ninguno lee las tablas del otro.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: torneo-db, namespace: torneo }
+spec:
+  serviceName: torneo-db
+  replicas: 1
+  selector: { matchLabels: { app: torneo-db } }
+  template:
+    metadata: { labels: { app: torneo-db } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+            - { name: POSTGRES_DB, value: torneo_db }
+            - { name: POSTGRES_USER, value: torneo }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: TORNEO_DB_PASSWORD } }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "torneo", "-d", "torneo_db"] }
+            periodSeconds: 5
+          resources:
+            requests: { memory: 64Mi, cpu: 50m }
+            limits: { memory: 256Mi }
+          volumeMounts: [{ name: datos, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: datos }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 2Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: torneo-db, namespace: torneo }
+spec:
+  selector: { app: torneo-db }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: estadisticas-db, namespace: torneo }
+spec:
+  serviceName: estadisticas-db
+  replicas: 1
+  selector: { matchLabels: { app: estadisticas-db } }
+  template:
+    metadata: { labels: { app: estadisticas-db } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+            - { name: POSTGRES_DB, value: estadisticas_db }
+            - { name: POSTGRES_USER, value: estadisticas }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: ESTADISTICAS_DB_PASSWORD } }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "estadisticas", "-d", "estadisticas_db"] }
+            periodSeconds: 5
+          resources:
+            requests: { memory: 64Mi, cpu: 50m }
+            limits: { memory: 256Mi }
+          volumeMounts: [{ name: datos, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: datos }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 2Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: estadisticas-db, namespace: torneo }
+spec:
+  selector: { app: estadisticas-db }
+  ports: [{ port: 5432 }]
