@@ -20,7 +20,7 @@
       @for (f of estadisticas.posiciones(); track f.equipoId) {
       <tr [class.lider]="f.posicion === 1" [class.podio]="f.posicion <= 3">
         <td class="num"><span class="pos">{{ f.posicion }}</span></td>
-        <td class="equipo"><span class="escudo">{{ f.equipo.charAt(0) }}</span>{{ f.equipo }}</td>
+        <td class="equipo"><span class="escudo">{{ f.equipo.charAt(0) }}<img [src]="urlEscudo(f.equipoId)" alt="" (error)="$any($event.target).remove()" /></span>{{ f.equipo }}</td>
         <td class="num">{{ f.jugados }}</td><td class="num">{{ f.ganados }}</td><td class="num">{{ f.empatados }}</td>
         <td class="num">{{ f.perdidos }}</td><td class="num">{{ f.golesAFavor }}</td><td class="num">{{ f.golesEnContra }}</td>
         <td class="num dg" [class.positiva]="f.diferenciaGoles > 0" [class.negativa]="f.diferenciaGoles < 0">{{ f.diferenciaGoles > 0 ? '+' : '' }}{{ f.diferenciaGoles }}</td>

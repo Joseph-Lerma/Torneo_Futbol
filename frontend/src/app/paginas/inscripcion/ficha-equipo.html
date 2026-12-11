@@ -1,0 +1,50 @@
+@if (equipo(); as e) {
+  <aside class="tarjeta ficha">
+    <header>
+      <div class="escudo">
+        @if (e.tieneEscudo) {
+          <img [src]="urlEscudo(e.id)" [alt]="'Escudo de ' + e.nombre" />
+        } @else {
+          <span>{{ e.nombre.charAt(0) }}</span>
+        }
+      </div>
+      <div>
+        <h3>{{ e.nombre }}</h3>
+        <p class="delegado">Delegado: {{ e.delegado }}</p>
+        @if (habilitado()) {
+          <span class="estado habilitado">Habilitado</span>
+        } @else {
+          <span class="estado">En inscripción</span>
+        }
+      </div>
+    </header>
+
+    <div class="cifras">
+      <div><strong>{{ jugadores().length }}</strong><small>Jugadores</small></div>
+      <div><strong>{{ e.posicion ?? '—' }}</strong><small>Posición</small></div>
+      <div><strong>{{ e.puntos ?? '—' }}</strong><small>Puntos</small></div>
+    </div>
+    @if (e.posicion === null) {
+      <p class="nota">La posición y los puntos aparecen cuando el equipo juegue su primer partido.</p>
+    }
+
+    <h4>Plantilla</h4>
+    <ul class="plantilla">
+      @for (j of jugadores(); track j.id) {
+        <li>
+          <span class="foto">
+            @if (j.tieneFoto) {
+              <img [src]="urlFoto(j.id)" [alt]="'Foto de ' + j.nombre" />
+            } @else {
+              <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="9" /><path d="M6 44c2-10 9.5-15 18-15s16 5 18 15z" /></svg>
+            }
+          </span>
+          <span class="dorsal">{{ j.numero }}</span>
+          <span class="nombre">{{ j.nombre }}</span>
+        </li>
+      } @empty {
+        <li class="vacio">Aún no tiene jugadores.</li>
+      }
+    </ul>
+  </aside>
+}

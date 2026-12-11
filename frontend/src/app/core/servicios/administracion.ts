@@ -4,6 +4,16 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { EquipoResumen, Pagina, Partido } from './partidos';
 
+/** posicion y puntos los trae torneo-service de estadisticas-service; null si aún no hay datos. */
+export interface EquipoDetalle {
+  id: number;
+  nombre: string;
+  delegado: string;
+  tieneEscudo: boolean;
+  posicion: number | null;
+  puntos: number | null;
+}
+
 export interface Jugador {
   id: number;
   nombre: string;
@@ -35,6 +45,15 @@ export class Administracion {
     return this.http.post(`${this.api}/jugadores/${jugadorId}/foto`, this.formulario(archivo));
   }
 
+  equipo(equipoId: number): Observable<EquipoDetalle> {
+    return this.http.get<EquipoDetalle>(`${this.api}/equipos/${equipoId}`);
+  }
+
+  /** Los equipos que ya pueden entrar al calendario, según el backend. */
+  habilitados(): Observable<EquipoResumen[]> {
+    return this.http.get<EquipoResumen[]>(`${this.api}/equipos/habilitados`);
+  }
+
   plantilla(equipoId: number): Observable<Jugador[]> {
     return this.http.get<Jugador[]>(`${this.api}/equipos/${equipoId}/jugadores`);
   }
@@ -49,12 +68,23 @@ export class Administracion {
       .pipe(map((p) => p.content));
   }
 
+  partidosFinalizados(): Observable<Partido[]> {
+    return this.http
+      .get<Pagina<Partido>>(`${this.api}/partidos`, { params: { estado: 'FINALIZADO', size: 1000 } })
+      .pipe(map((p) => p.content));
+  }
+
   programar(partidoId: number, fechaHora: string, escenario: string): Observable<Partido> {
     return this.http.put<Partido>(`${this.api}/partidos/${partidoId}/programacion`, { fechaHora, escenario });
   }
 
   registrarResultado(partidoId: number, golesLocal: number, golesVisitante: number, anotadores: number[]): Observable<Partido> {
     return this.http.post<Partido>(`${this.api}/partidos/${partidoId}/resultado`, { golesLocal, golesVisitante, anotadores });
+  }
+
+  /** RF-11: reemplaza el resultado de un partido ya finalizado; el backend reajusta las tablas. */
+  corregirResultado(partidoId: number, golesLocal: number, golesVisitante: number, anotadores: number[]): Observable<Partido> {
+    return this.http.put<Partido>(`${this.api}/partidos/${partidoId}/resultado`, { golesLocal, golesVisitante, anotadores });
   }
 
   private formulario(archivo: File): FormData {

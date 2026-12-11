@@ -12,11 +12,20 @@
       }
     </select>
   </label>
+  <label>Partido jugado (para corregir)
+    <select #jugado (change)="elegirJugado(jugado.value)">
+      <option value="">Elegir…</option>
+      @for (p of jugados(); track p.id) {
+        <option [value]="p.id">J{{ p.jornada }} · {{ p.local }} {{ p.golesLocal }} - {{ p.golesVisitante }} {{ p.visitante }}</option>
+      }
+    </select>
+  </label>
   <button type="button" class="generar" (click)="generar()">Generar calendario</button>
 </div>
 
 @if (partido(); as p) {
   <div class="formularios">
+    @if (!corrigiendo()) {
     <form class="programar tarjeta" (submit)="programar($event, fecha.value, escenario.value)">
       <h3>Programar</h3>
       <p class="duelo">{{ p.local }} <span>vs</span> {{ p.visitante }}</p>
@@ -24,13 +33,17 @@
       <label>Escenario <input #escenario [value]="p.escenario ?? ''" placeholder="Ej. Cancha 2" /></label>
       <button type="submit">Guardar programación</button>
     </form>
+    }
 
-    <form class="resultado tarjeta" (submit)="registrar($event)">
-      <h3>Resultado</h3>
+    <form class="resultado tarjeta" [class.correccion]="corrigiendo()" (submit)="registrar($event)">
+      <h3>{{ corrigiendo() ? 'Corregir resultado' : 'Resultado' }}</h3>
+      @if (corrigiendo()) {
+        <p class="nota">Escribe el marcador correcto y otra vez los goles de cada jugador. El resultado anterior se reemplaza y las tablas se reajustan sin sumar el partido dos veces.</p>
+      }
       <div class="marcador">
-        <label>{{ p.local }} <input name="golesLocal" type="number" min="0" value="0" /></label>
+        <label>{{ p.local }} <input name="golesLocal" type="number" min="0" [value]="p.golesLocal ?? 0" /></label>
         <span class="guion">-</span>
-        <label>{{ p.visitante }} <input name="golesVisitante" type="number" min="0" value="0" /></label>
+        <label>{{ p.visitante }} <input name="golesVisitante" type="number" min="0" [value]="p.golesVisitante ?? 0" /></label>
       </div>
       <p class="ayuda">Goles de cada jugador</p>
       <div class="plantillas">
@@ -45,7 +58,7 @@
           </div>
         }
       </div>
-      <button type="submit">Registrar resultado</button>
+      <button type="submit">{{ corrigiendo() ? 'Corregir resultado' : 'Registrar resultado' }}</button>
     </form>
   </div>
 }

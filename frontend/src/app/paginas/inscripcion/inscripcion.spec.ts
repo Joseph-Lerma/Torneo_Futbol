@@ -12,7 +12,12 @@ describe('Inscripcion', () => {
   const roles = signal<string[]>(['organizador']);
   const auth = { roles, esOrganizador: computed(() => roles().includes('organizador')), equipoId: signal<number | null>(3) };
   const partidos = { equipos: signal([{ id: 3, nombre: 'Real Univalle' }]), cargarEquipos: vi.fn() };
-  const admin = { crearEquipo: vi.fn(), subirEscudo: vi.fn(), inscribirJugador: vi.fn(), subirFoto: vi.fn() };
+  const admin = {
+    crearEquipo: vi.fn(), subirEscudo: vi.fn(), inscribirJugador: vi.fn(), subirFoto: vi.fn(),
+    habilitados: vi.fn(() => of([{ id: 3, nombre: 'Real Univalle' }])),
+    equipo: vi.fn(() => of({ id: 3, nombre: 'Real Univalle', delegado: 'delegado', tieneEscudo: false, posicion: 2, puntos: 7 })),
+    plantilla: vi.fn(() => of([{ id: 5, nombre: 'Ana', documento: 'CC-1', numero: 9, equipoId: 3, tieneFoto: true }])),
+  };
 
   async function crear(conRoles: string[]) {
     roles.set(conRoles);
@@ -51,6 +56,20 @@ describe('Inscripcion', () => {
     admin.inscribirJugador.mockReturnValue(of({ id: 1, nombre: 'Ana', numero: 9 }));
     enviar('form.jugador', ['Ana', 'CC-1', '9']);
     expect(admin.inscribirJugador).toHaveBeenCalledWith(3, 'Ana', 'CC-1', 9);
+  });
+
+  it('marca los equipos que el backend da por habilitados', async () => {
+    await crear(['organizador']);
+    expect(html().querySelector('.lista li')?.textContent).toContain('Habilitado');
+  });
+
+  it('muestra la ficha del equipo con su plantilla, fotos y puntos', async () => {
+    await crear(['delegado']);
+    const ficha = html().querySelector('app-ficha-equipo')!;
+    expect(admin.equipo).toHaveBeenCalledWith(3);
+    expect(ficha.textContent).toContain('Ana');
+    expect(ficha.textContent).toContain('7');
+    expect(ficha.querySelector('.foto img')?.getAttribute('src')).toContain('/jugadores/5/foto');
   });
 
   it('muestra el error que devuelve el backend', async () => {
