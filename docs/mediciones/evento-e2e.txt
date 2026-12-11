@@ -1,0 +1,1 @@
+﻿2026-12-11T08:16:46  partido 1: E2E 1 081644 2-1 E2E 2 081644  tabla actualizada en 0.45 s (meta < 5 s)  CUMPLE

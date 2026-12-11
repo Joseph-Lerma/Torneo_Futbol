@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AlmacenamientoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">torneo-service</a> &gt; <a href="index.source.html" class="el_package">co.edu.univalle.torneo.service</a> &gt; <span class="el_source">AlmacenamientoService.java</span></div><h1>AlmacenamientoService.java</h1><pre class="source lang-java linenums">package co.edu.univalle.torneo.service;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.Set;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import co.edu.univalle.torneo.exception.RecursoNoEncontradoException;
+import co.edu.univalle.torneo.exception.ReglaDeNegocioException;
+import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+
+@Service
+public class AlmacenamientoService {
+
+<span class="fc" id="L21">    private static final Set&lt;String&gt; TIPOS = Set.of(&quot;image/png&quot;, &quot;image/jpeg&quot;);</span>
+    private final S3Client s3;
+    private final String bucket;
+
+<span class="fc" id="L25">    public AlmacenamientoService(S3Client s3, @Value(&quot;${minio.bucket}&quot;) String bucket) {</span>
+<span class="fc" id="L26">        this.s3 = s3;</span>
+<span class="fc" id="L27">        this.bucket = bucket;</span>
+<span class="fc" id="L28">    }</span>
+
+    public String subir(String clave, MultipartFile archivo) {
+<span class="nc bnc" id="L31" title="All 4 branches missed.">        if (archivo.isEmpty() || !TIPOS.contains(archivo.getContentType())) {</span>
+<span class="nc" id="L32">            throw new ReglaDeNegocioException(&quot;La imagen debe ser PNG o JPEG&quot;);</span>
+        }
+        try {
+<span class="nc" id="L35">            s3.putObject(PutObjectRequest.builder().bucket(bucket).key(clave)</span>
+<span class="nc" id="L36">                            .contentType(archivo.getContentType()).build(),</span>
+<span class="nc" id="L37">                    RequestBody.fromInputStream(archivo.getInputStream(), archivo.getSize()));</span>
+<span class="nc" id="L38">        } catch (IOException e) {</span>
+<span class="nc" id="L39">            throw new UncheckedIOException(e);</span>
+<span class="nc" id="L40">        }</span>
+<span class="nc" id="L41">        return clave;</span>
+    }
+
+    /** Descarga la imagen guardada con esa clave; si no hay clave, responde 404 con el mensaje dado. */
+    public ResponseBytes&lt;GetObjectResponse&gt; descargar(String clave, String mensajeSiNoHay) {
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        if (clave == null) {</span>
+<span class="nc" id="L47">            throw new RecursoNoEncontradoException(mensajeSiNoHay);</span>
+        }
+<span class="nc" id="L49">        return s3.getObjectAsBytes(GetObjectRequest.builder().bucket(bucket).key(clave).build());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

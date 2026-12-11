@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ValidadorResultado.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">torneo-service</a> &gt; <a href="index.source.html" class="el_package">co.edu.univalle.torneo.dominio</a> &gt; <span class="el_source">ValidadorResultado.java</span></div><h1>ValidadorResultado.java</h1><pre class="source lang-java linenums">package co.edu.univalle.torneo.dominio;
+
+import java.util.List;
+import co.edu.univalle.torneo.exception.ReglaDeNegocioException;
+
+/** RF-06: cada gol tiene un anotador del equipo que lo marcó. Sin Spring, para probarlo solo. */
+public final class ValidadorResultado {
+
+    private ValidadorResultado() {}
+
+    /**
+     * @param equipoDeCadaGol el equipo de cada anotador, uno por gol
+     */
+    public static void validar(Long localId, int golesLocal, Long visitanteId, int golesVisitante,
+                               List&lt;Long&gt; equipoDeCadaGol) {
+<span class="fc" id="L16">        long delLocal = equipoDeCadaGol.stream().filter(localId::equals).count();</span>
+<span class="fc" id="L17">        long delVisitante = equipoDeCadaGol.stream().filter(visitanteId::equals).count();</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (delLocal + delVisitante != equipoDeCadaGol.size()) {</span>
+<span class="fc" id="L19">            throw new ReglaDeNegocioException(&quot;Hay anotadores que no juegan este partido&quot;);</span>
+        }
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        if (delLocal != golesLocal) {</span>
+<span class="fc" id="L22">            throw new ReglaDeNegocioException(</span>
+                    &quot;El local marcó &quot; + golesLocal + &quot; goles y tiene &quot; + delLocal + &quot; anotadores&quot;);
+        }
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        if (delVisitante != golesVisitante) {</span>
+<span class="fc" id="L26">            throw new ReglaDeNegocioException(</span>
+                    &quot;El visitante marcó &quot; + golesVisitante + &quot; goles y tiene &quot; + delVisitante + &quot; anotadores&quot;);
+        }
+<span class="fc" id="L29">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

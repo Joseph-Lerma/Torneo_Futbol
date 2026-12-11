@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TablaContrasteService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">estadisticas-service</a> &gt; <a href="index.source.html" class="el_package">co.edu.univalle.estadisticas.service</a> &gt; <span class="el_source">TablaContrasteService.java</span></div><h1>TablaContrasteService.java</h1><pre class="source lang-java linenums">package co.edu.univalle.estadisticas.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import co.edu.univalle.estadisticas.dominio.CalculadoraTabla;
+import co.edu.univalle.estadisticas.dominio.FilaTabla;
+import co.edu.univalle.estadisticas.dominio.ResultadoPartido;
+import co.edu.univalle.estadisticas.dto.FilaTablaResponse;
+import co.edu.univalle.estadisticas.evento.PartidoFinalizado;
+import co.edu.univalle.estadisticas.repository.PartidoAplicadoRepository;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * T-12: versión de contraste que recalcula la tabla recorriendo todos los partidos en cada consulta.
+ * Solo existe para compararla con la tabla materializada en la prueba de carga (RQ-01).
+ */
+@Service
+public class TablaContrasteService {
+
+    private final PartidoAplicadoRepository aplicados;
+    private final JsonMapper json;
+<span class="fc" id="L28">    private final CalculadoraTabla calculadora = new CalculadoraTabla();</span>
+
+<span class="fc" id="L30">    public TablaContrasteService(PartidoAplicadoRepository aplicados, JsonMapper json) {</span>
+<span class="fc" id="L31">        this.aplicados = aplicados;</span>
+<span class="fc" id="L32">        this.json = json;</span>
+<span class="fc" id="L33">    }</span>
+
+    @Transactional(readOnly = true)
+    public List&lt;FilaTablaResponse&gt; tabla() {
+<span class="fc" id="L37">        List&lt;PartidoFinalizado&gt; partidos = aplicados.findUltimasVersiones().stream()</span>
+<span class="fc" id="L38">                .map(a -&gt; json.readValue(a.getEvento(), PartidoFinalizado.class))</span>
+<span class="fc" id="L39">                .toList();</span>
+<span class="fc" id="L40">        Map&lt;String, Long&gt; idPorEquipo = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L41">        partidos.forEach(p -&gt; {</span>
+<span class="fc" id="L42">            idPorEquipo.put(p.equipoLocal(), p.equipoLocalId());</span>
+<span class="fc" id="L43">            idPorEquipo.put(p.equipoVisitante(), p.equipoVisitanteId());</span>
+<span class="fc" id="L44">        });</span>
+<span class="fc" id="L45">        List&lt;FilaTabla&gt; filas = calculadora.calcular(partidos.stream()</span>
+<span class="fc" id="L46">                .map(p -&gt; new ResultadoPartido(p.equipoLocal(), p.equipoVisitante(), p.golesLocal(), p.golesVisitante()))</span>
+<span class="fc" id="L47">                .toList());</span>
+<span class="fc" id="L48">        return IntStream.range(0, filas.size())</span>
+<span class="fc" id="L49">                .mapToObj(i -&gt; FilaTablaResponse.de(i + 1, idPorEquipo.get(filas.get(i).equipo()), filas.get(i)))</span>
+<span class="fc" id="L50">                .toList();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,91 @@
+<div class="encabezado">
+  <h2>Inscripción</h2>
+  @if (auth.esOrganizador()) {
+    <div class="pestanas" role="tablist">
+      <button type="button" role="tab" [class.activa]="pestana() === 'equipos'" (click)="pestana.set('equipos')">
+        Equipos <span class="cuenta">{{ equiposDisponibles().length }}</span>
+      </button>
+      <button type="button" role="tab" [class.activa]="pestana() === 'jugadores'" (click)="pestana.set('jugadores')">Jugadores</button>
+    </div>
+  }
+</div>
+
+@if (aviso()) { <p class="aviso">{{ aviso() }}</p> }
+@if (error()) { <p class="error">{{ error() }}</p> }
+
+@if (auth.esOrganizador()) {
+  <section class="vista" [hidden]="pestana() !== 'equipos'">
+    <form class="equipo tarjeta" (submit)="inscribirEquipo($event, nombre.value, delegado.value, escudo.files?.[0])">
+      <div class="titulo">
+        <h3>Nuevo equipo</h3>
+        <p>Registra el club con su delegado responsable y su escudo.</p>
+      </div>
+      <div class="ficha">
+        <label class="carga escudo">
+          <input #escudo type="file" accept="image/*" (change)="previsualizar(escudo, vistaEscudo)" />
+          @if (vistaEscudo(); as src) {
+            <img [src]="src" alt="Escudo elegido" />
+            <span class="cambiar">Cambiar</span>
+          } @else {
+            <svg viewBox="0 0 48 56" aria-hidden="true"><path d="M24 2 44 9v17c0 13-8.5 22.6-20 28C12.5 48.6 4 39 4 26V9z" /></svg>
+            <span class="texto">Subir escudo</span>
+            <small>PNG o JPG</small>
+          }
+        </label>
+        <div class="campos">
+          <label>Nombre del equipo <input #nombre name="nombre" placeholder="Ej. Deportivo Univalle" /></label>
+          <label>Delegado <input #delegado name="delegado" placeholder="Usuario del delegado en Keycloak" /></label>
+        </div>
+      </div>
+      <div class="acciones"><button type="submit">Inscribir equipo</button></div>
+    </form>
+
+    <aside class="tarjeta lista">
+      <h3>Equipos inscritos</h3>
+      <ul>
+        @for (eq of equiposDisponibles(); track eq.id) {
+          <li><span class="inicial">{{ eq.nombre.charAt(0) }}</span>{{ eq.nombre }}</li>
+        } @empty {
+          <li class="vacio">Aún no hay equipos.</li>
+        }
+      </ul>
+    </aside>
+  </section>
+}
+
+<section class="vista" [hidden]="pestana() !== 'jugadores'">
+  <form class="jugador tarjeta" (submit)="inscribirJugador($event, equipo.value, jnombre.value, documento.value, numero.value, foto.files?.[0])">
+    <div class="titulo">
+      <h3>Nuevo jugador</h3>
+      <p>{{ auth.esOrganizador() ? 'Elige el equipo y completa la ficha del jugador.' : 'El jugador quedará inscrito en tu equipo.' }}</p>
+    </div>
+    <div class="ficha">
+      <label class="carga foto">
+        <input #foto type="file" accept="image/*" (change)="previsualizar(foto, vistaFoto)" />
+        @if (vistaFoto(); as src) {
+          <img [src]="src" alt="Foto elegida" />
+          <span class="cambiar">Cambiar</span>
+        } @else {
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="9" /><path d="M6 44c2-10 9.5-15 18-15s16 5 18 15z" /></svg>
+          <span class="texto">Subir foto</span>
+          <small>PNG o JPG</small>
+        }
+      </label>
+      <div class="campos">
+        <label>Equipo
+          <select #equipo [disabled]="!auth.esOrganizador()">
+            @for (eq of equiposDisponibles(); track eq.id) {
+              <option [value]="eq.id">{{ eq.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label>Nombre completo <input #jnombre placeholder="Ej. Juan Camilo Ríos" /></label>
+        <div class="fila">
+          <label>Documento <input #documento placeholder="Número de documento" /></label>
+          <label>Dorsal <input #numero type="number" min="1" placeholder="10" /></label>
+        </div>
+      </div>
+    </div>
+    <div class="acciones"><button type="submit">Inscribir jugador</button></div>
+  </form>
+</section>

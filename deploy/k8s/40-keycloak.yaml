@@ -1,0 +1,46 @@
+# Keycloak detrás del mismo dominio, en la ruta /auth.
+# Corre en modo start-dev con el realm importado: si el pod se reinicia, vuelve al realm.json
+# (los usuarios organizador y delegado están ahí, así que no se pierde nada de la demo).
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: keycloak, namespace: torneo }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: keycloak } }
+  template:
+    metadata: { labels: { app: keycloak } }
+    spec:
+      # Sin esto, Kubernetes inyecta variables como RABBITMQ_PORT=tcp://... que chocan con las de Spring
+      enableServiceLinks: false
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.4
+          args: ["start-dev", "--import-realm"]
+          env:
+            - { name: KC_BOOTSTRAP_ADMIN_USERNAME, value: admin }
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: { secretKeyRef: { name: torneo-secretos, key: KEYCLOAK_ADMIN_PASSWORD } }
+            - { name: KC_HTTP_RELATIVE_PATH, value: /auth }
+            - { name: KC_HOSTNAME, value: "https://__DOMINIO__/auth" }
+            - { name: KC_PROXY_HEADERS, value: xforwarded }
+          ports: [{ containerPort: 8080 }]
+          readinessProbe:
+            tcpSocket: { port: 8080 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { memory: 512Mi, cpu: 100m }
+            limits: { memory: 1Gi }
+          volumeMounts:
+            - { name: realm, mountPath: /opt/keycloak/data/import/realm.json, subPath: realm.json, readOnly: true }
+      volumes:
+        - name: realm
+          configMap: { name: keycloak-realm }   # lo crea desplegar.sh a partir de infra/keycloak/realm.json
+---
+apiVersion: v1
+kind: Service
+metadata: { name: keycloak, namespace: torneo }
+spec:
+  selector: { app: keycloak }
+  ports: [{ port: 8080 }]
